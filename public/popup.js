@@ -526,6 +526,7 @@ function showPage(id) {
   });
 
   updatePageContentWhenVisible(_currentPageId, _di);
+  fitScrollingPageToPopup(thisPage);
 
   putInStorageLocalAsync(localStorageKey.focusPage, id);
   putInStorageLocalAsync(localStorageKey.focusTimeAsOf, new Date().getTime());
@@ -537,6 +538,26 @@ function showPage(id) {
     _pageHitTimeout = setTimeout(() => {
       tracker.sendPageId(id);
     }, 500);
+  }
+}
+
+// The popup can be at most 600px tall. A page that scrolls inside itself
+// (like Events) has a fixed max-height, but the header above it changes
+// height, so the whole popup could still overflow and show a second scrollbar.
+// Shrink the page by however much the popup overflows.
+const POPUP_MAX_HEIGHT = 600;
+function fitScrollingPageToPopup(page) {
+  if ($("body").hasClass("inTab")) {
+    return;
+  }
+  const el = page[0];
+  if (!el || getComputedStyle(el).overflowY !== "auto") {
+    return;
+  }
+  el.style.maxHeight = "";
+  const overflow = document.documentElement.scrollHeight - POPUP_MAX_HEIGHT;
+  if (overflow > 0) {
+    el.style.maxHeight = `${Math.max(150, el.offsetHeight - overflow)}px`;
   }
 }
 
