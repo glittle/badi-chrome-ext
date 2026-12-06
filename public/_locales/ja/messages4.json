@@ -276,6 +276,26 @@
         "message": "ltr",
         "description": "Do not translate. Either \"ltr\" or \"rtl\". For example, Persian and Hebrew would use \"rtl\""
     },
+    "themeAuto": {
+        "message": "自動",
+        "description": "Popup theme: follow the system light or dark setting"
+    },
+    "themeButton": {
+        "message": "テーマ: {0}",
+        "description": "Tooltip and accessible name for the theme button. {0} is Light, Dark, or Auto."
+    },
+    "themeDark": {
+        "message": "ダーク",
+        "description": "Popup theme"
+    },
+    "themeHeading": {
+        "message": "テーマ",
+        "description": "Setup page heading for the light, dark, or auto theme"
+    },
+    "themeLight": {
+        "message": "ライト",
+        "description": "Popup theme"
+    },
     "timeFormat12": {
         "message": "{time} {ampm}",
         "description": "used when use24HourClock is set to false"

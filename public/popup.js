@@ -141,7 +141,31 @@ function attachHandlersInPopup() {
     ApplyLanguage();
   });
 
-  $("#setupLang").on("change", langSelectChanged);
+  $(".langPicker").on("change", langSelectChanged);
+
+  $("#btnTheme").on("click", () => {
+    const order = ["light", "dark", "auto"];
+    const current = normalizePopupTheme(common.popupTheme);
+    setPopupTheme(order[(order.indexOf(current) + 1) % order.length]);
+  });
+  $("input[name=popupTheme]").on("change", (ev) => {
+    setPopupTheme(ev.target.value);
+  });
+  browser.storage.onChanged.addListener((changes, area) => {
+    if (area !== "sync" || !changes[syncStorageKey.popupTheme]) {
+      return;
+    }
+    const next = changes[syncStorageKey.popupTheme].newValue;
+    if (next && next !== common.popupTheme) {
+      applyPopupTheme(next);
+    }
+  });
+}
+
+function setPopupTheme(mode) {
+  const theme = normalizePopupTheme(mode);
+  applyPopupTheme(theme);
+  putInStorageSyncAsync(syncStorageKey.popupTheme, theme);
 }
 
 function ApplyLanguage() {
@@ -282,7 +306,7 @@ function showPage(id) {
   }); // reduce flicker?
 
   const other = ".vahidInputs"; // don't fit on any page... likely need to remove it
-  const pageDay = "#gDay, #showUpcoming, .explains, .normal, #show, .iconArea, #special";
+  const pageDay = "#gDay, #showUpcoming, .explains, .normal, #show, .iconArea, #special, .popupPrefs";
   const pageEvents = "#yearSelector, .iconArea, #specialDaysTitle";
   const pageCal1 = "#yearSelector, .JumpDays, #show, #gDay, #special";
   const pageCalWheel = "#yearSelector, #show, #gDay, #special, .iconArea";
@@ -1265,8 +1289,7 @@ function fillSetup() {
     }
   });
 
-  const langInput = $("#setupLang");
-  startFillingLanguageInput(langInput);
+  startFillingLanguageInput();
   // console.log('finished call to start filling')
 
   const colorInput = $("#setupColor");
@@ -1286,7 +1309,7 @@ function fillSetup() {
  * Scan all the language files and fill the language select
  * @param {*} select
  */
-function startFillingLanguageInput(select) {
+function startFillingLanguageInput() {
   const langs = [];
 
   browser.runtime.getPackageDirectoryEntry().then((directoryEntry) => {
@@ -1314,32 +1337,38 @@ function startFillingLanguageInput(select) {
           langs.push(info);
         }
 
-        const options = [];
+        const setupOptions = [];
+        const todayOptions = [];
         langs.sort((a, b) => (a.sort > b.sort ? 1 : -1));
-        for (i = 0; i < langs.length; i++) {
-          const info = langs[i];
-          options.push(
-            "<option value={0}>{3}{1} ... {0} ... {2}%</option>".filledWith(info.code, info.name, info.pct, info.english ? `${info.english} / ` : "")
+        for (let n = 0; n < langs.length; n++) {
+          const info = langs[n];
+          const englishPrefix = info.english ? `${info.english} / ` : "";
+          // Setup keeps the code and percent. The Today menu is the same list, without that detail.
+          setupOptions.push(
+            "<option value={0}>{3}{1} ... {0} ... {2}%</option>".filledWith(info.code, info.name, info.pct, englishPrefix)
           );
+          todayOptions.push("<option value={0}>{2}{1}</option>".filledWith(info.code, info.name, englishPrefix));
         }
-        select.html(options.join(""));
-        // console.log('lang list filled')
+        $("#setupLang").html(setupOptions.join(""));
+        $("#todayLang").html(todayOptions.join(""));
 
-        select.val(common.languageCode);
+        const selects = $(".langPicker");
+        selects.val(common.languageCode);
 
-        if (select[0].selectedIndex === -1) {
+        const setup = $("#setupLang");
+        if (setup[0] && setup[0].selectedIndex === -1) {
           // UI language (for example en-US) has no _locales folder. Prefer the base language.
           const base = (common.languageCode || "").slice(0, 2);
-          select.val(base);
-          if (select[0].selectedIndex === -1) {
-            select.val("en");
+          selects.val(base);
+          if (setup[0].selectedIndex === -1) {
+            selects.val("en");
           }
-          common.languageCode = select.val();
+          common.languageCode = setup.val();
           putInStorageSyncAsync(syncStorageKey.language, common.languageCode);
         }
 
         const pctSpan = $("#setupLangPct");
-        if (select.val() === "en") {
+        if (setup.val() === "en") {
           pctSpan.hide();
         } else {
           const msg =
@@ -1353,9 +1382,14 @@ function startFillingLanguageInput(select) {
   });
 }
 
-function langSelectChanged() {
-  const select = $("#setupLang");
+function langSelectChanged(ev) {
+  const select = ev && ev.target ? $(ev.target) : $("#setupLang");
   const lang = select.val();
+  if (!lang) {
+    return;
+  }
+
+  $(".langPicker").not(select).val(lang);
 
   putInStorageSyncAsync(syncStorageKey.language, lang);
 

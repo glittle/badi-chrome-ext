@@ -111,6 +111,33 @@ function showIcon() {
   }
 }
 
+function normalizePopupTheme(mode) {
+  return mode === "light" || mode === "dark" || mode === "auto" ? mode : "auto";
+}
+
+// Apply the saved popup theme. Auto follows the system (the media query in
+// colors.less). Safe to call from the service worker, which has no document.
+function applyPopupTheme(mode) {
+  const theme = normalizePopupTheme(mode);
+  common.popupTheme = theme;
+  if (typeof document === "undefined") {
+    return;
+  }
+  document.documentElement.setAttribute("data-theme", theme);
+  const btn = document.getElementById("btnTheme");
+  if (btn) {
+    btn.setAttribute("data-mode", theme);
+    const nameKey = theme === "light" ? "themeLight" : theme === "dark" ? "themeDark" : "themeAuto";
+    const label = getMessage("themeButton").filledWith(getMessage(nameKey));
+    btn.title = label;
+    btn.setAttribute("aria-label", label);
+  }
+  const radio = document.querySelector(`input[name="popupTheme"][value="${theme}"]`);
+  if (radio) {
+    radio.checked = true;
+  }
+}
+
 function updateIconColorBasedOnColorScheme(event) {
   if (common.iconTextColorMode === "auto") {
     let isDarkMode = false;
@@ -170,6 +197,7 @@ var syncStorageKey = {
   includeHolyDays: "includeHolyDays",
   jumpTo: "jumpTo",
   language: "language",
+  popupTheme: "popupTheme", // "light", "dark", "auto"
   optOutGa: "optOutGa",
   planWhat: "planWhat",
   // planner_{ids}: "planner_{ids}",
@@ -213,6 +241,9 @@ async function prepareForBackgroundAndPopupAsync() {
   // Get user's preferred icon color or use auto mode
   common.iconTextColorMode = await getFromStorageLocalAsync(localStorageKey.iconTextColorMode, "auto");
   common.iconTextColor = await getFromStorageLocalAsync(localStorageKey.iconTextColor, "#000000");
+
+  // Missing value stays auto, so existing installs keep following the system.
+  applyPopupTheme(await getFromStorageSyncAsync(syncStorageKey.popupTheme, "auto"));
 
   // If in auto mode, set the color based on the browser's color scheme
   if (common.iconTextColorMode === "auto") {

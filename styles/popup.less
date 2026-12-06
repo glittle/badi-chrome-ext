@@ -381,6 +381,20 @@ body {
     }
   }
 
+  .themeChoices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15em 1.1em;
+    align-items: center;
+  }
+
+  .themeChoice {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    white-space: nowrap;
+  }
+
   #setupLang {
     width: 200px;
   }
@@ -925,6 +939,11 @@ body:not(.inTab) {
   #pageCal3,
   #pageCalGreg {
     max-height: 445px;
+  }
+
+  // The Today page adds the language and theme row under the shared footer.
+  #pageDay {
+    max-height: 416px;
   }
 
   #pageCustom .customPartsListDiv,
@@ -1648,6 +1667,53 @@ button.today.notToday {
   clear: both;
 }
 
+// Today page only (shown with the pageDay chrome). Compact so it stays on one line.
+.popupPrefsRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 1px 0 0;
+}
+
+#todayLang {
+  max-width: 15em;
+  font-size: 85%;
+  padding: 1px 4px;
+}
+
+#btnTheme {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  flex: 0 0 22px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover {
+    color: var(--text);
+    background: var(--surface-muted);
+  }
+
+  svg {
+    width: 16px;
+    height: 16px;
+    display: none;
+  }
+
+  &[data-mode="light"] .themeIcon-light,
+  &[data-mode="dark"] .themeIcon-dark,
+  &[data-mode="auto"] .themeIcon-auto {
+    display: block;
+  }
+}
+
 #googlePlus img {
   margin: 0 0 3px 5px;
 }
@@ -1877,6 +1943,7 @@ body[data-pageid="pageSetup"] {
   #yearSelector,
   .selectPages,
   .iconArea,
+  .popupPrefs,
   .NoPrint {
     display: none !important;
   }

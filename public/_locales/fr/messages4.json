@@ -285,6 +285,26 @@
     "tipsText": {
         "message": "Appuyez sur les touches PgUp/PgDn pour sélectionner les panneaux.\nAppuyez sur les touches flèche droite/gauche pour changer de jour.\nAppuyez sur / pour basculer avant/après le coucher du soleil.\nAppuyez sur Accueil pour revenir à aujourd'hui !"
     },
+    "themeAuto": {
+        "message": "Auto",
+        "description": "Popup theme: follow the system light or dark setting"
+    },
+    "themeButton": {
+        "message": "Thème : {0}",
+        "description": "Tooltip and accessible name for the theme button. {0} is Light, Dark, or Auto."
+    },
+    "themeDark": {
+        "message": "Sombre",
+        "description": "Popup theme"
+    },
+    "themeHeading": {
+        "message": "Thème",
+        "description": "Setup page heading for the light, dark, or auto theme"
+    },
+    "themeLight": {
+        "message": "Clair",
+        "description": "Popup theme"
+    },
     "timeFormat12": {
         "message": "{time} {ampm}",
         "description": "used when use24HourClock is set to false"

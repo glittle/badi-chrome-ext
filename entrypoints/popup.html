@@ -784,11 +784,28 @@
                 </div>
               </div>
             </div>
+            <h3 data-msg="themeHeading"></h3>
+            <div>
+              <div class="pageSetupInput2 themeChoices">
+                <label class="themeChoice">
+                  <input type="radio" name="popupTheme" value="light" />
+                  <span data-msg="themeLight"></span>
+                </label>
+                <label class="themeChoice">
+                  <input type="radio" name="popupTheme" value="dark" />
+                  <span data-msg="themeDark"></span>
+                </label>
+                <label class="themeChoice">
+                  <input type="radio" name="popupTheme" value="auto" />
+                  <span data-msg="themeAuto"></span>
+                </label>
+              </div>
+            </div>
             <h3 data-msg="setupLangH3"></h3>
             <div>
               <div class="pageSetupInput2">
                 <label>
-                  <select id="setupLang"></select>
+                  <select id="setupLang" class="langPicker"></select>
                   <div id="setupLangPct"></div>
                 </label>
               </div>
@@ -867,6 +884,28 @@
           </button>
 
           <span id="shortcutKeys" data-msg="title:shortcutKeyTitle"></span>
+        </div>
+        <div class="popupPrefs">
+          <div class="popupPrefsRow">
+            <select id="todayLang" class="langPicker" data-msg="aria-label:setupLangH3"></select>
+            <button type="button" id="btnTheme" data-mode="auto">
+              <svg class="themeIcon themeIcon-light" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="3.4" fill="none" stroke="currentColor" stroke-width="2"></circle>
+                <path
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  d="M12 3.2v2.1M12 18.7v2.1M4.6 4.6l1.5 1.5M17.9 17.9l1.5 1.5M3.2 12h2.1M18.7 12h2.1M4.6 19.4l1.5-1.5M17.9 6.1l1.5-1.5"></path>
+              </svg>
+              <svg class="themeIcon themeIcon-dark" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="currentColor" d="M14.6 2.7a8.4 8.4 0 1 0 6.8 13.1A6.7 6.7 0 0 1 14.6 2.7z"></path>
+              </svg>
+              <svg class="themeIcon themeIcon-auto" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.8"></circle>
+                <path fill="currentColor" d="M12 3.8a8.2 8.2 0 0 0 0 16.4V3.8z"></path>
+              </svg>
+            </button>
+          </div>
         </div>
       </div>
     </div>
