@@ -2174,19 +2174,11 @@ var HolyDays = function () {
 };
 
 // helpers for holyDays
-function getNawRuzFromDate(d) {
-  return_holyDays.getNawRuz(d.getFullYear());
-}
 function isAfterNawRuz(d) {
   return d.getTime() >= _holyDaysEngine.getNawRuz(d.getFullYear()).getTime();
 }
 function getBadiYear(d) {
   return d.getFullYear() - 1843 - (isAfterNawRuz(d) ? 0 : 1);
-}
-function dayOfYear(d) {
-  var j1 = new Date(d);
-  j1.setMonth(0, 0);
-  return Math.round((d - j1) / 8.64e7);
 }
 function inStandardTime(d) {
   var jan = new Date(d.getFullYear(), 0, 1);
@@ -2202,6 +2194,3 @@ function daysBetween(d1, d2) {
   return 1 + Math.round(Math.abs((d1.getTime() - d2.getTime()) / 864e5));
 }
 
-function addDays(d, days) {
-  d.setDate(d.getDate() + days);
-}

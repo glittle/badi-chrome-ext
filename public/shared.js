@@ -56,61 +56,6 @@ var _remindersEngine = {};
 
 var _inTab = false;
 
-// Make sure this function is globally accessible
-function openInTab() {
-  console.log("Opening popup in a new tab from shared.js");
-  browser.tabs.create({ url: "popup.html" });
-}
-
-// Function to update icon color based on browser color scheme
-// Function to show the icon with the current date and color
-function showIcon() {
-  try {
-    if (!_di || !_di.bDay) {
-      console.log("Date info not available yet for icon");
-      return;
-    }
-
-    // Use the color from common settings
-    const textColor = common.iconTextColor || "#000000";
-
-    // Create a dynamic icon with the current Badí' day
-    const canvas = new OffscreenCanvas(48, 48);
-    const ctx = canvas.getContext("2d");
-
-    // Clear canvas
-    ctx.clearRect(0, 0, 48, 48);
-
-    // Background
-    ctx.fillStyle = "transparent";
-    ctx.fillRect(0, 0, 48, 48);
-
-    // Text settings
-    ctx.fillStyle = textColor;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-
-    // Draw day number
-    ctx.font = "bold 24px Arial";
-    ctx.fillText(_di.bDay.toString(), 24, 24);
-
-    // Convert to ImageData and set as icon
-    const imageData = ctx.getImageData(0, 0, 48, 48);
-
-    // Set the icon
-    browser.action.setIcon({ imageData: imageData });
-
-    // Set the title (tooltip)
-    const title = common.formatToolTip1.filledWith(_di) + "\n" + common.formatToolTip2.filledWith(_di);
-    browser.action.setTitle({ title: title });
-
-    _iconPrepared = true;
-    console.log("Icon updated with color:", textColor);
-  } catch (error) {
-    console.error("Error updating icon:", error);
-  }
-}
-
 function normalizePopupTheme(mode) {
   return mode === "light" || mode === "dark" || mode === "auto" ? mode : "auto";
 }

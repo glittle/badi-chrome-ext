@@ -19,6 +19,7 @@ npm run build:edge
 npm run build:firefox
 npm run zip            # store zips for Chrome and Edge in .output/
 npm run zip:firefox    # builds, not published
+npm test               # date conversion and a popup load check
 ```
 
 Stylesheets are compiled from the Less files in `styles/` during dev, build, and zip. Do not commit the generated CSS. `extras/` (store listing text, old art sources) is not copied into the package. `MakeZip.cmd` is gone; `npm run zip` replaces it.

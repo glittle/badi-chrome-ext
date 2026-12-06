@@ -14,11 +14,14 @@
     "build:firefox": "wxt build -b firefox",
     "zip": "wxt zip -b chrome && wxt zip -b edge",
     "zip:firefox": "wxt zip -b firefox",
-    "compile-less": "node scripts/compile-less.mjs"
+    "compile-less": "node scripts/compile-less.mjs",
+    "test": "vitest run"
   },
   "devDependencies": {
     "dayjs": "1.11.23",
+    "jsdom": "31.0.1",
     "less": "4.9.1",
+    "vitest": "5.1.2",
     "wxt": "0.21.5"
   }
 }
