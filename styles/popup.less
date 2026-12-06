@@ -882,6 +882,62 @@ body {
   overflow: auto;
 }
 
+// Popup only (the popup is at most 600px tall): tall pages scroll inside
+// themselves, like Events, instead of making the whole popup scroll. Each cap
+// is 600px minus the header shown above that page and the footer below it.
+body:not(.inTab) {
+  #pageDay,
+  #pageCal1,
+  #pageCal2,
+  #pageCal3,
+  #pageCalGreg,
+  #pageFast,
+  #pagePlanner,
+  #pageLists,
+  #pageReminders,
+  #pageExporter,
+  #pageSetup {
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  #pageFast {
+    max-height: 505px;
+  }
+
+  #pagePlanner,
+  #pageReminders,
+  #pageExporter,
+  #pageSetup {
+    max-height: 495px;
+  }
+
+  #pageLists {
+    max-height: 485px;
+  }
+
+  #pageCal1 {
+    max-height: 470px;
+  }
+
+  #pageDay,
+  #pageCal2,
+  #pageCal3,
+  #pageCalGreg {
+    max-height: 445px;
+  }
+
+  #pageCustom .customPartsListDiv,
+  #pageCustom .customBuilderDiv {
+    max-height: 470px;
+  }
+
+  // The wheel doesn't scroll; 4px shorter keeps the popup from overflowing.
+  #pageCalWheel {
+    height: 496px;
+  }
+}
+
 #pageEvents #specialLists {
   // The page is already the scroll container. A second overflow here
   // draws another scrollbar beside it.
