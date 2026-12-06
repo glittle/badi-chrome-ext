@@ -43,21 +43,6 @@ browser.tabs.getCurrent().then((tab) => {
   }
 });
 
-// Function to update the icon color controls based on the current mode
-function updateIconColorControls() {
-  const isAutoMode = common.iconTextColorMode === "auto";
-  
-  // Set the radio button states
-  $("#rbIconColor_Auto").prop("checked", isAutoMode);
-  $("#rbIconColor_Manual").prop("checked", !isAutoMode);
-  
-  // Enable/disable the color picker based on mode
-  $("#iconColorPicker").prop("disabled", isAutoMode);
-  
-  // Set the color picker value
-  $("#iconColorPicker").val(common.iconTextColor);
-}
-
 function attachHandlersInPopup() {
   $("#samples").on("click", "button", copySample);
   $(".btnChangeDay").on("click", changeDay);
@@ -255,7 +240,9 @@ function updateSharedContent(di) {
 
 function changePage(ev, delta) {
   if (ev) {
-    const btn = $(ev.target);
+    // The number and the name are spans inside the button. ev.target is
+    // that span, which has no data-page, so the click looked dead.
+    const btn = $(ev.currentTarget);
     const id = btn.data("page");
     showPage(id);
   } else {
@@ -507,8 +494,15 @@ function showPage(id) {
       break;
   }
 
-  btns.removeClass("showing");
-  btns.filter('*[data-page="{0}"]'.filledWith(id)).addClass("showing");
+  btns.removeClass("showing").attr("aria-selected", "false");
+  const showingBtn = btns.filter('*[data-page="{0}"]'.filledWith(id));
+  showingBtn.addClass("showing").attr("aria-selected", "true");
+  // A click focuses the tab. The next number key turns that into a
+  // :focus-visible ring, which stayed on the old tab after the page changed.
+  const active = document.activeElement;
+  if (active && active.closest(".selectPages")) {
+    active.blur();
+  }
 
   thisPage.show();
   pages.not(thisPage).hide();
@@ -1783,12 +1777,29 @@ function updateIconColorControls() {
 }
 
 function updateTabNames() {
+  $(".selectPages .buttons").attr({ role: "tablist", "aria-orientation": "vertical" });
   $(".selectPages button")
     .filter(":visible")
     .each((i, el) => {
       const tab = $(el);
-      tab.html(`${common.numberFormatter.format(i + 1)} ${tab.html()}`);
-      _pageIdList.push(tab.data("page"));
+      const pageId = tab.data("page");
+      const name = tab.text();
+      const n = common.numberFormatter.format(i + 1);
+      tab.empty();
+      tab.append($("<span>", { class: "tabNum", "aria-hidden": "true", text: n }));
+      tab.append($("<span>", { class: "tabName", text: name }));
+      tab.attr({
+        role: "tab",
+        id: `tab_${pageId}`,
+        "aria-controls": pageId,
+        "aria-selected": "false",
+        "aria-label": `${n} ${name}`,
+      });
+      $(`#${pageId}`).attr({
+        role: "tabpanel",
+        "aria-labelledby": `tab_${pageId}`,
+      });
+      _pageIdList.push(pageId);
     });
 }
 

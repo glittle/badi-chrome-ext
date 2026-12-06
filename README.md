@@ -1,10 +1,10 @@
-# Badíʿ Calendar Chrome Extension #
+# Badíʿ Calendar Chrome Extension
 
-[![Install now.](https://developer.chrome.com/webstore/images/ChromeWebStore_BadgeWBorder_v2_206x58.png)
+[![Install now from the Chrome webstore.](https://developer.chrome.com/webstore/images/ChromeWebStore_BadgeWBorder_v2_206x58.png)
 ](https://chrome.google.com/webstore/detail/bad%C3%AD-calendar/egekinjjpolponbbfjimifpgfdmphomp)
 
 
-### Development ###
+### Development
 
 The extension is built with [WXT](https://wxt.dev). One source tree produces Chrome, Edge, and Firefox packages. The popup and service worker stay plain JavaScript (no UI framework). Load the built folder, not the repository root.
 
@@ -27,15 +27,15 @@ Stylesheets are compiled from the Less files in `styles/` during dev, build, and
 
 Firefox output uses the same MV3 service worker. Publishing to Firefox is deferred. The Firefox manifest adds an unsigned extension id (`badi-calendar@glittle.org`) so the build can be installed for testing. Chrome and Edge keep the store signing key, so existing installs keep their extension id, permissions, `_locales`, and storage keys.
 
-### To be done ###
+### To be done
 
 * Do you have ideas or suggestions? Please let me know.
 * Feel free to make a Pull Request with improvements!
 
-### Current Features ###
+### Current Features
 
 * See http://bit.ly/BadiChrome
 
-### Who do I talk to? ###
+### Who do I talk to?
 
 * Glen Little

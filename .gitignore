@@ -15,3 +15,5 @@ public/cal2.css
 public/cal3.css
 public/calWheel.css
 public/calGreg.css
+# Editors may compile Less beside the source; the build compiles into public/ instead.
+styles/*.css
