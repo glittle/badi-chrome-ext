@@ -29,8 +29,10 @@ body {
       direction: rtl;
     }
 
+    // The name stays in the rail's left-to-right box so it still opens to the
+    // left of the tab; plaintext lets Hebrew or Persian words read correctly.
     .selectPages .tabName {
-      direction: rtl;
+      unicode-bidi: plaintext;
     }
   }
 
