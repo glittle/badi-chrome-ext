@@ -511,7 +511,6 @@ function showPage(id) {
   });
 
   updatePageContentWhenVisible(_currentPageId, _di);
-  fitScrollingPageToPopup(thisPage);
 
   putInStorageLocalAsync(localStorageKey.focusPage, id);
   putInStorageLocalAsync(localStorageKey.focusTimeAsOf, new Date().getTime());
@@ -525,33 +524,6 @@ function showPage(id) {
     }, 500);
   }
 }
-
-// The popup can be at most 600px tall. A page that scrolls inside itself
-// (like Events) has a fixed max-height, but the header above it changes
-// height, so the whole popup could still overflow and show a second scrollbar.
-// Shrink the page by however much the popup overflows.
-const POPUP_MAX_HEIGHT = 600;
-function fitScrollingPageToPopup(page) {
-  if ($("body").hasClass("inTab")) {
-    return;
-  }
-  const el = page[0];
-  if (!el || getComputedStyle(el).overflowY !== "auto") {
-    return;
-  }
-  el.style.maxHeight = "";
-  // innerHeight covers zoom levels where the popup is shorter than 600px.
-  const available = Math.min(POPUP_MAX_HEIGHT, window.innerHeight || POPUP_MAX_HEIGHT);
-  const overflow = document.documentElement.scrollHeight - available;
-  if (overflow > 0) {
-    el.style.maxHeight = `${Math.max(150, el.offsetHeight - overflow)}px`;
-  }
-}
-
-// Chrome sizes the popup after it opens, so check again once it settles.
-window.addEventListener("resize", () => {
-  fitScrollingPageToPopup($(".page").filter(`#${_currentPageId}`));
-});
 
 function updatePageContentWhenVisible(id, di) {
   switch (id) {
