@@ -276,6 +276,24 @@
         "message": "rtl",
         "description": "Do not translate. Either \"ltr\" or \"rtl\". For example, Persian and Hebrew would use \"rtl\""
     },
+    "fieldBYear": {
+        "message": "بدیع سال"
+    },
+    "fieldBMonth": {
+        "message": "بدیع مہینہ"
+    },
+    "fieldBDay": {
+        "message": "بدیع دن"
+    },
+    "fieldIconColor": {
+        "message": "آئیکن کے متن کا رنگ"
+    },
+    "retryLocation": {
+        "message": "اس مقام کو دوبارہ تلاش کرنے کی کوشش کریں"
+    },
+    "printPage": {
+        "message": "چھاپیں"
+    },
     "themeAuto": {
         "message": "خودکار",
         "description": "Popup theme: follow the system light or dark setting"

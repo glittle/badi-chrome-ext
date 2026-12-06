@@ -276,6 +276,24 @@
         "message": "ltr",
         "description": "Do not translate. Either \"ltr\" or \"rtl\". For example, Persian and Hebrew would use \"rtl\""
     },
+    "fieldBYear": {
+        "message": "巴迪历年"
+    },
+    "fieldBMonth": {
+        "message": "巴迪历月"
+    },
+    "fieldBDay": {
+        "message": "巴迪历日"
+    },
+    "fieldIconColor": {
+        "message": "图标文字颜色"
+    },
+    "retryLocation": {
+        "message": "重新尝试查找此位置"
+    },
+    "printPage": {
+        "message": "打印"
+    },
     "themeAuto": {
         "message": "自动",
         "description": "Popup theme: follow the system light or dark setting"

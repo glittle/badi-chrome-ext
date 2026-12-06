@@ -177,6 +177,24 @@
         "message": "Suspender trabajo",
         "description": "heading in Events listing"
     },
+    "fieldBYear": {
+        "message": "Año Badíʿ"
+    },
+    "fieldBMonth": {
+        "message": "Mes Badíʿ"
+    },
+    "fieldBDay": {
+        "message": "Día Badíʿ"
+    },
+    "fieldIconColor": {
+        "message": "Color del texto del icono"
+    },
+    "retryLocation": {
+        "message": "Intentar de nuevo encontrar esta ubicación"
+    },
+    "printPage": {
+        "message": "Imprimir"
+    },
     "themeAuto": {
         "message": "Automático",
         "description": "Popup theme: follow the system light or dark setting"

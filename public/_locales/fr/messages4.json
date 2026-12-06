@@ -285,8 +285,26 @@
     "tipsText": {
         "message": "Appuyez sur les touches PgUp/PgDn pour sélectionner les panneaux.\nAppuyez sur les touches flèche droite/gauche pour changer de jour.\nAppuyez sur / pour basculer avant/après le coucher du soleil.\nAppuyez sur Accueil pour revenir à aujourd'hui !"
     },
+    "fieldBYear": {
+        "message": "Année Badíʿ"
+    },
+    "fieldBMonth": {
+        "message": "Mois Badíʿ"
+    },
+    "fieldBDay": {
+        "message": "Jour Badíʿ"
+    },
+    "fieldIconColor": {
+        "message": "Couleur du texte de l'icône"
+    },
+    "retryLocation": {
+        "message": "Réessayer de trouver cet emplacement"
+    },
+    "printPage": {
+        "message": "Imprimer"
+    },
     "themeAuto": {
-        "message": "Auto",
+        "message": "Automatique",
         "description": "Popup theme: follow the system light or dark setting"
     },
     "themeButton": {

@@ -194,6 +194,24 @@
         "message": "ltr",
         "description": "Do not translate. Either \"ltr\" or \"rtl\". For example, Persian and Hebrew would use \"rtl\""
     },
+    "fieldBYear": {
+        "message": "Badíʿ-jaro"
+    },
+    "fieldBMonth": {
+        "message": "Badíʿ-monato"
+    },
+    "fieldBDay": {
+        "message": "Badíʿ-tago"
+    },
+    "fieldIconColor": {
+        "message": "Tekstkoloro de la piktogramo"
+    },
+    "retryLocation": {
+        "message": "Provi denove trovi ĉi tiun lokon"
+    },
+    "printPage": {
+        "message": "Presi"
+    },
     "themeAuto": {
         "message": "Aŭtomata",
         "description": "Popup theme: follow the system light or dark setting"

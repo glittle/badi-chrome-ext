@@ -276,8 +276,26 @@
         "message": "ltr",
         "description": "Do not translate. Either \"ltr\" or \"rtl\". For example, Persian and Hebrew would use \"rtl\""
     },
+    "fieldBYear": {
+        "message": "Badíʿ-år"
+    },
+    "fieldBMonth": {
+        "message": "Badíʿ-måned"
+    },
+    "fieldBDay": {
+        "message": "Badíʿ-dag"
+    },
+    "fieldIconColor": {
+        "message": "Tekstfarve på ikon"
+    },
+    "retryLocation": {
+        "message": "Prøv igen at finde denne placering"
+    },
+    "printPage": {
+        "message": "Udskriv"
+    },
     "themeAuto": {
-        "message": "Auto",
+        "message": "Automatisk",
         "description": "Popup theme: follow the system light or dark setting"
     },
     "themeButton": {

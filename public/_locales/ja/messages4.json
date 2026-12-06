@@ -276,6 +276,24 @@
         "message": "ltr",
         "description": "Do not translate. Either \"ltr\" or \"rtl\". For example, Persian and Hebrew would use \"rtl\""
     },
+    "fieldBYear": {
+        "message": "バディーウ暦の年"
+    },
+    "fieldBMonth": {
+        "message": "バディーウ暦の月"
+    },
+    "fieldBDay": {
+        "message": "バディーウ暦の日"
+    },
+    "fieldIconColor": {
+        "message": "アイコンの文字色"
+    },
+    "retryLocation": {
+        "message": "この位置をもう一度検索"
+    },
+    "printPage": {
+        "message": "印刷"
+    },
     "themeAuto": {
         "message": "自動",
         "description": "Popup theme: follow the system light or dark setting"

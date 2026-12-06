@@ -277,6 +277,44 @@
         "message": "ltr",
         "description": "Do not translate. Either \"ltr\" or \"rtl\". For example, Persian and Hebrew would use \"rtl\""
     },
+    "fieldBYear": {
+        "message": "படீ' வருடம்"
+    },
+    "fieldBMonth": {
+        "message": "படீ' மாதம்"
+    },
+    "fieldBDay": {
+        "message": "படீ' நாள்"
+    },
+    "fieldIconColor": {
+        "message": "சின்ன உரை நிறம்"
+    },
+    "retryLocation": {
+        "message": "இந்த இடத்தை மீண்டும் கண்டுபிடிக்க முயலவும்"
+    },
+    "printPage": {
+        "message": "அச்சிடு"
+    },
+    "themeAuto": {
+        "message": "தானியங்கி",
+        "description": "Popup theme that follows the system"
+    },
+    "themeButton": {
+        "message": "தீம்: {0}",
+        "description": "Tooltip and accessible name for the theme button. {0} is Light, Dark, or Auto."
+    },
+    "themeDark": {
+        "message": "இருண்ட",
+        "description": "Popup theme"
+    },
+    "themeHeading": {
+        "message": "தீம்",
+        "description": "Setup page heading for the light, dark, or auto theme"
+    },
+    "themeLight": {
+        "message": "வெளிர்",
+        "description": "Popup theme"
+    },
     "timeFormat12": {
         "message": "{ampm} {time}",
         "description": "used when use24HourClock is set to false"

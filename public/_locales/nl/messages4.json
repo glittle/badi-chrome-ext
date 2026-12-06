@@ -221,8 +221,26 @@
         "message": "Vrij van werk",
         "description": "heading in Events listing"
     },
+    "fieldBYear": {
+        "message": "Badíʿ-jaar"
+    },
+    "fieldBMonth": {
+        "message": "Badíʿ-maand"
+    },
+    "fieldBDay": {
+        "message": "Badíʿ-dag"
+    },
+    "fieldIconColor": {
+        "message": "Tekstkleur van het pictogram"
+    },
+    "retryLocation": {
+        "message": "Probeer deze locatie opnieuw te vinden"
+    },
+    "printPage": {
+        "message": "Afdrukken"
+    },
     "themeAuto": {
-        "message": "Auto",
+        "message": "Automatisch",
         "description": "Popup theme: follow the system light or dark setting"
     },
     "themeButton": {

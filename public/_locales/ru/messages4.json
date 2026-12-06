@@ -276,6 +276,24 @@
         "message": "ltr",
         "description": "Do not translate. Either \"ltr\" or \"rtl\". For example, Persian and Hebrew would use \"rtl\""
     },
+    "fieldBYear": {
+        "message": "Год Бади'"
+    },
+    "fieldBMonth": {
+        "message": "Месяц Бади'"
+    },
+    "fieldBDay": {
+        "message": "День Бади'"
+    },
+    "fieldIconColor": {
+        "message": "Цвет текста значка"
+    },
+    "retryLocation": {
+        "message": "Повторить поиск этого местоположения"
+    },
+    "printPage": {
+        "message": "Печать"
+    },
     "themeAuto": {
         "message": "Авто",
         "description": "Popup theme: follow the system light or dark setting"

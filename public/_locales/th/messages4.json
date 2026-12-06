@@ -276,6 +276,24 @@
         "message": "ltr",
         "description": "Do not translate. Either \"ltr\" or \"rtl\". For example, Persian and Hebrew would use \"rtl\""
     },
+    "fieldBYear": {
+        "message": "ปีบะดีอ์"
+    },
+    "fieldBMonth": {
+        "message": "เดือนบะดีอ์"
+    },
+    "fieldBDay": {
+        "message": "วันบะดีอ์"
+    },
+    "fieldIconColor": {
+        "message": "สีข้อความของไอคอน"
+    },
+    "retryLocation": {
+        "message": "ลองค้นหาตำแหน่งนี้อีกครั้ง"
+    },
+    "printPage": {
+        "message": "พิมพ์"
+    },
     "themeAuto": {
         "message": "อัตโนมัติ",
         "description": "Popup theme: follow the system light or dark setting"
