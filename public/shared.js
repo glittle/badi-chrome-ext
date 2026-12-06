@@ -212,7 +212,11 @@ var browserType = {
   Edge: "Edge",
 };
 
-var browserHostType = browserType.Chrome; // hard coded in the Chrome version of the extension
+// Chromium packages (Chrome and Edge) stay on the Chrome host: Edge has no
+// separate store strings. Firefox is detected so that package gets Firefox
+// store links, key codes, and the body.Firefox rules.
+var browserHostType =
+  typeof navigator !== "undefined" && /Firefox\//.test(navigator.userAgent) ? browserType.Firefox : browserType.Chrome;
 
 var common = {};
 

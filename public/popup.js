@@ -1312,73 +1312,68 @@ function fillSetup() {
 function startFillingLanguageInput() {
   const langs = [];
 
-  browser.runtime.getPackageDirectoryEntry().then((directoryEntry) => {
-    directoryEntry.getDirectory("_locales", {}, (subDirectoryEntry) => {
-      const directoryReader = subDirectoryEntry.createReader();
-      directoryReader.readEntries(async (entries) => {
-        for (let i = 0; i < entries.length; ++i) {
-          const langToLoad = entries[i].name;
+  // knownLocaleFolders matches the _locales folders. Chrome used to discover
+  // them with runtime.getPackageDirectoryEntry, which Firefox does not provide.
+  const loaders = Object.keys(knownLocaleFolders).map(async (langToLoad) => {
+    const messages = await loadLocaleMessageFileAsync(langToLoad);
 
-          const messages = await loadLocaleMessageFileAsync(langToLoad);
+    const langLocalMsg = messages.rbDefLang_Local;
+    const name = langLocalMsg ? langLocalMsg.message : langToLoad;
 
-          const langLocalMsg = messages.rbDefLang_Local;
-          const name = langLocalMsg ? langLocalMsg.message : langToLoad;
+    const enNameMsg = messages.translationEnglishName;
+    const english = enNameMsg ? enNameMsg.message : "";
 
-          const enNameMsg = messages.translationEnglishName;
-          const english = enNameMsg ? enNameMsg.message : "";
+    const info = {
+      code: langToLoad,
+      name: name || "",
+      english: english === name || english === langToLoad ? "" : english,
+      pct: Math.min(100, Math.round((Object.keys(messages).length / _numMessagesEn) * 100)),
+    };
+    info.sort = info.english || info.name || info.code;
+    langs.push(info);
+  });
 
-          const info = {
-            code: langToLoad,
-            name: name || "",
-            english: english === name || english === langToLoad ? "" : english,
-            pct: Math.min(100, Math.round((Object.keys(messages).length / _numMessagesEn) * 100)),
-          };
-          info.sort = info.english || info.name || info.code;
-          langs.push(info);
-        }
+  Promise.all(loaders).then(() => {
+    const setupOptions = [];
+    const todayOptions = [];
+    langs.sort((a, b) => (a.sort > b.sort ? 1 : -1));
+    for (let n = 0; n < langs.length; n++) {
+      const info = langs[n];
+      const englishPrefix = info.english ? `${info.english} / ` : "";
+      // Setup keeps the code and percent. The Today menu is the same list, without that detail.
+      setupOptions.push(
+        "<option value={0}>{3}{1} ... {0} ... {2}%</option>".filledWith(info.code, info.name, info.pct, englishPrefix)
+      );
+      todayOptions.push("<option value={0}>{2}{1}</option>".filledWith(info.code, info.name, englishPrefix));
+    }
+    dom("#setupLang").html(setupOptions.join(""));
+    dom("#todayLang").html(todayOptions.join(""));
 
-        const setupOptions = [];
-        const todayOptions = [];
-        langs.sort((a, b) => (a.sort > b.sort ? 1 : -1));
-        for (let n = 0; n < langs.length; n++) {
-          const info = langs[n];
-          const englishPrefix = info.english ? `${info.english} / ` : "";
-          // Setup keeps the code and percent. The Today menu is the same list, without that detail.
-          setupOptions.push(
-            "<option value={0}>{3}{1} ... {0} ... {2}%</option>".filledWith(info.code, info.name, info.pct, englishPrefix)
-          );
-          todayOptions.push("<option value={0}>{2}{1}</option>".filledWith(info.code, info.name, englishPrefix));
-        }
-        dom("#setupLang").html(setupOptions.join(""));
-        dom("#todayLang").html(todayOptions.join(""));
+    const selects = dom(".langPicker");
+    selects.val(common.languageCode);
 
-        const selects = dom(".langPicker");
-        selects.val(common.languageCode);
+    const setup = dom("#setupLang");
+    if (setup[0] && setup[0].selectedIndex === -1) {
+      // UI language (for example en-US) has no _locales folder. Prefer the base language.
+      const base = (common.languageCode || "").slice(0, 2);
+      selects.val(base);
+      if (setup[0].selectedIndex === -1) {
+        selects.val("en");
+      }
+      common.languageCode = setup.val();
+      putInStorageSyncAsync(syncStorageKey.language, common.languageCode);
+    }
 
-        const setup = dom("#setupLang");
-        if (setup[0] && setup[0].selectedIndex === -1) {
-          // UI language (for example en-US) has no _locales folder. Prefer the base language.
-          const base = (common.languageCode || "").slice(0, 2);
-          selects.val(base);
-          if (setup[0].selectedIndex === -1) {
-            selects.val("en");
-          }
-          common.languageCode = setup.val();
-          putInStorageSyncAsync(syncStorageKey.language, common.languageCode);
-        }
+    const pctSpan = dom("#setupLangPct");
+    if (setup.val() === "en") {
+      pctSpan.hide();
+    } else {
+      const msg =
+        _rawMessageTranslationPct === 100 ? getMessage("setupLangPct100") : getMessage("setupLangPct").filledWith(_rawMessageTranslationPct);
+      pctSpan.html(msg).show();
+    }
 
-        const pctSpan = dom("#setupLangPct");
-        if (setup.val() === "en") {
-          pctSpan.hide();
-        } else {
-          const msg =
-            _rawMessageTranslationPct === 100 ? getMessage("setupLangPct100") : getMessage("setupLangPct").filledWith(_rawMessageTranslationPct);
-          pctSpan.html(msg).show();
-        }
-
-        langSelectChanged();
-      });
-    });
+    langSelectChanged();
   });
 }
 

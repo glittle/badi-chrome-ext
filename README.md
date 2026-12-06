@@ -25,7 +25,9 @@ Stylesheets are compiled from the Less files in `styles/` during dev, build, and
 
 `npm run dev` is for working on the extension. Its manifest adds WXT's reload helpers and is not the store package. Use `npm run build` or `npm run zip` for that. Recent Chrome releases ignore `--load-extension`. If the dev window opens without the extension, load `.output/chrome-mv3-dev` from the extensions page, or point web-ext at Chromium.
 
-Firefox output uses the same MV3 service worker. Publishing to Firefox is deferred. The Firefox manifest adds an unsigned extension id (`badi-calendar@glittle.org`) so the build can be installed for testing. Chrome and Edge keep the store signing key, so existing installs keep their extension id, permissions, `_locales`, and storage keys.
+Firefox release builds keep extension service workers locked off (Nightly only), so the Firefox manifest uses `background.scripts` with the same files the Chrome service worker loads. Publishing to Firefox is deferred. `npm run zip:firefox` writes `.output/badi-calendar-<version>-firefox.zip` and, because WXT builds a sources archive for Firefox, `.output/badi-calendar-<version>-sources.zip`. Nothing is uploaded to addons.mozilla.org.
+
+The Firefox manifest sets `browser_specific_settings.gecko.id` to `badi-calendar@glittle.org` (strict minimum 121). No older manifest in this repository contains a gecko id, and the public addons.mozilla.org download for the `wondrous-calendar` listing did not return an xpi, so this id is the unsigned testing id already in the WXT config. It is not confirmed as the id previously used on addons.mozilla.org. Chrome and Edge do not get a gecko id, so existing installs keep their extension id, permissions, `_locales`, and storage keys. The shared scripts treat Firefox as Firefox (store links and the `body.Firefox` rules) and treat Chrome and Edge as Chrome.
 
 ### To be done
 

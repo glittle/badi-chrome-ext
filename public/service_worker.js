@@ -19,21 +19,28 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(clients.claim()); // Claims control of all clients
 });
 
-importScripts("third-party/browser-polyfill.min.js");
+// Chrome and Edge load this file as a module-less service worker, which pulls
+// the libraries in with importScripts. Firefox release builds reject
+// background.service_worker (the pref is locked off outside Nightly), so the
+// Firefox manifest lists the same files as background.scripts and this file
+// runs last in that page, where importScripts does not exist.
+if (typeof importScripts === "function") {
+  importScripts("third-party/browser-polyfill.min.js");
 
-importScripts("third-party/dayjs.min.js");
-// console.log("Loaded dayjs");
-importScripts("third-party/utc.js");
-// console.log("Loaded utc");
-importScripts("third-party/timezone.js");
-// console.log("Loaded timezone");
+  importScripts("third-party/dayjs.min.js");
+  // console.log("Loaded dayjs");
+  importScripts("third-party/utc.js");
+  // console.log("Loaded utc");
+  importScripts("third-party/timezone.js");
+  // console.log("Loaded timezone");
 
-importScripts("suncalc.js");
-// console.log("Loaded suncalc");
-importScripts("holyDays.js");
-// console.log("Loaded holydays");
-importScripts("shared.js");
-// console.log("Loaded shared");
+  importScripts("suncalc.js");
+  // console.log("Loaded suncalc");
+  importScripts("holyDays.js");
+  // console.log("Loaded holydays");
+  importScripts("shared.js");
+  // console.log("Loaded shared");
+}
 
 // browser.storage.local.getBytesInUse().then((bytesInUse) => {
 //   console.log("Space used by local storage", bytesInUse, "bytes");
@@ -57,7 +64,10 @@ var _remindersEngineLoaded = false;
 // Always load the reminders engine so its port listener exists on every worker start.
 // The popup connects on open; without a listener Chrome logs "Receiving end does not exist".
 // Alarms are still started only when notification permission is granted.
-importScripts("reminders_engine.js");
+// Firefox background.scripts already loaded this file before this script.
+if (typeof importScripts === "function") {
+  importScripts("reminders_engine.js");
+}
 _remindersEngineLoaded = true;
 _remindersEngine = new RemindersEngine();
 
