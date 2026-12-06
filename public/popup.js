@@ -1364,6 +1364,11 @@ function startFillingLanguageInput() {
       putInStorageSyncAsync(syncStorageKey.language, common.languageCode);
     }
 
+    const todaySelected = dom("#todayLang")[0];
+    if (todaySelected && todaySelected.selectedOptions[0]) {
+      todaySelected.title = todaySelected.selectedOptions[0].text;
+    }
+
     const pctSpan = dom("#setupLangPct");
     if (setup.val() === "en") {
       pctSpan.hide();

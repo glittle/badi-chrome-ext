@@ -1665,21 +1665,28 @@ button.today.notToday {
   text-align: center;
   position: relative;
   clear: both;
+  white-space: nowrap;
 }
 
-// Today page only (shown with the pageDay chrome). Compact so it stays on one line.
-.popupPrefsRow {
-  display: flex;
+// Today page only. Sits on the version line; hidden with the rest of that page.
+.popupPrefs {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  margin: 1px 0 0;
+  gap: 4px;
+  margin-inline-start: 8px;
+  vertical-align: middle;
 }
 
 #todayLang {
-  max-width: 15em;
+  // Wide enough for a typical "French / français", not the longest name.
+  // The closed control truncates; the open list still shows the full name.
+  width: 11em;
+  max-width: 11em;
+  height: 20px;
+  box-sizing: border-box;
   font-size: 85%;
-  padding: 1px 4px;
+  padding: 0 2px;
+  text-overflow: ellipsis;
 }
 
 #btnTheme {
