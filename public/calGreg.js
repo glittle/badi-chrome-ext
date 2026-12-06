@@ -2,7 +2,7 @@ const CalGreg = (di, host) => {
   let _yearShown = null;
   const _specialDays = {};
   let _scrollToMonth = -1;
-  const _calendarDiv = $("#pageCalGreg .calendar");
+  const _calendarDiv = dom("#pageCalGreg .calendar");
 
   const hourFactor = 3.2;
 
@@ -12,7 +12,7 @@ const CalGreg = (di, host) => {
 
   function attachHandlers() {
     _calendarDiv.on("click", ".morn, .aft, .outside", async (ev) => {
-      const cell = $(ev.target).closest(".outside, .gd");
+      const cell = dom(ev.target).closest(".outside, .gd");
       const id = cell.attr("id").substring(3).split("_");
       const month = +id[0];
       const day = +id[1];
@@ -23,7 +23,7 @@ const CalGreg = (di, host) => {
       showInfo();
     });
     _calendarDiv.on("click", ".eve", async (ev) => {
-      const cell = $(ev.target).closest(".gd");
+      const cell = dom(ev.target).closest(".gd");
       const id = cell.attr("id").substring(3).split("_");
       const month = +id[0];
       const day = +id[1];
@@ -35,11 +35,11 @@ const CalGreg = (di, host) => {
       showInfo();
     });
 
-    $(document).on("click", "body[data-pageid=pageCalGreg] .btnChangeMonth", changeMonth);
+    dom(document).on("click", "body[data-pageid=pageCalGreg] .btnChangeMonth", changeMonth);
   }
 
   function changeMonth(ev) {
-    const delta = +$(ev.target).closest("button").data("delta") || 0;
+    const delta = +dom(ev.target).closest("button").data("delta") || 0;
 
     // rough... if 29,30,31 may skip two months...
     const gDate = new Date(_di.currentTime);
@@ -56,9 +56,9 @@ const CalGreg = (di, host) => {
 
     //color swab
     //for (const  i = 1; i <= 19; i++) {
-    //  $('.calendar2').append('<div class=bMonth{0}>Test {0}</div>'.filledWith(i));
+    //  dom('.calendar2').append('<div class=bMonth{0}>Test {0}</div>'.filledWith(i));
     //  if (i == 18) {
-    //    $('.calendar2').append('<div class=bMonth{0}>Test {0}</div>'.filledWith(0));
+    //    dom('.calendar2').append('<div class=bMonth{0}>Test {0}</div>'.filledWith(0));
     //  }
     //}
 
@@ -111,11 +111,11 @@ const CalGreg = (di, host) => {
     //    const  top;
     //    if (_inTab) {
     //      top = monthTop + _calendarDiv.position().top;
-    //      $("html, body").stop().animate({
+    //      dom("html, body").stop().animate({
     //        scrollTop: top + "px"
     //      }, {
     //        always: function () {
-    //          $("html, body").stop().scrollTop(top);
+    //          dom("html, body").stop().scrollTop(top);
     //        }
     //      });
     //    } else {

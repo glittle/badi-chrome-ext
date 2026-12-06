@@ -17,20 +17,20 @@ const Cal1 = (originalDi, originalHost) => {
   }
 
   function attachHandlers() {
-    //$('#btnClose').on('click', function () {
+    //dom('#btnClose').on('click', function () {
     //  host.hideCal1();
     //});
-    //$('#btnReload').on('click', function () {
+    //dom('#btnReload').on('click', function () {
     //  window.location.reload();
     //});
-    //$('#btnPrint').on('click', function () {
+    //dom('#btnPrint').on('click', function () {
     //  window.print();
     //});
-    $("#pageCal1 .months").on("click", ".bd", clickBd);
+    dom("#pageCal1 .months").on("click", ".bd", clickBd);
   }
 
   function clickBd(ev) {
-    const dayDiv = $(ev.target).closest("div.bd");
+    const dayDiv = dom(ev.target).closest("div.bd");
     const monthDiv = dayDiv.closest("div.bm");
     const day = getNum(dayDiv, "bd");
     const month = getNum(monthDiv, "bm");
@@ -64,7 +64,7 @@ const Cal1 = (originalDi, originalHost) => {
   }
 
   function highlightTargetDay() {
-    const cal = $("#pageCal1 .months");
+    const cal = dom("#pageCal1 .months");
     cal.find(".bd.selected, .gd.selected, .bm.selected").removeClass("selected");
     const sel = `.bm{bMonth}, .bm{bMonth} .bd{bDay}, .g${gDaySerial}`.filledWith(di);
     cal.find(sel).addClass("selected");
@@ -166,7 +166,7 @@ const Cal1 = (originalDi, originalHost) => {
       html.push(monthGroup.join(""));
     }
 
-    $("#pageCal1 .months").html(html.join(""));
+    dom("#pageCal1 .months").html(html.join(""));
   }
 
   function getHolyDay(m, d) {
@@ -201,7 +201,7 @@ const Cal1 = (originalDi, originalHost) => {
 };
 
 //if (top != window) {
-//  $(function () {
+//  dom(function () {
 //    var cal1 = Cal1();
 //    cal1.showCalendar();
 //  });

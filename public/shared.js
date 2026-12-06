@@ -342,17 +342,17 @@ async function prepareSharedForPopup() {
   //  integrateIntoGoogleCalendar: await getFromStorageLocalAsync(localStorageKey.enableGCal, true),
 
   // must be set immediately for tab managers to see this name
-  $("#windowTitle").text(getMessage("title"));
+  dom("#windowTitle").text(getMessage("title"));
 
   // see messages.json for translations and local names
 
-  $("#loadingMsg").html(getMessage("browserActionTitle"));
+  dom("#loadingMsg").html(getMessage("browserActionTitle"));
 
   startGettingLocation();
 
   const langCode = common.languageCode.slice(0, 2);
 
-  $("body")
+  dom("body")
     .addClass(common.languageCode)
     .addClass(common.languageDir)
     .addClass(langCode)
@@ -413,7 +413,7 @@ async function prepareSharedForPopup() {
   // if viewing first page, show now
   if (_currentPageId === "pageDay") {
     adjustHeight();
-    $("#initialCover").hide();
+    dom("#initialCover").hide();
   }
 }
 
@@ -1008,7 +1008,7 @@ async function startGetLocationNameAsync() {
 }
 
 function stopLoaderButton() {
-  $(".btnRetry").removeClass("active");
+  dom(".btnRetry").removeClass("active");
 }
 
 function startGettingLocation() {
@@ -1057,8 +1057,8 @@ async function setLocationAsync(position) {
   await persistLocationAsync();
 
   if (typeof _inPopupPage !== "undefined") {
-    $("#inputLat").val(common.locationLat);
-    $("#inputLng").val(common.locationLong);
+    dom("#inputLat").val(common.locationLat);
+    dom("#inputLng").val(common.locationLong);
     await updateLocationAsync(true);
   } else {
     await refreshDateInfoAndShowAsync();
@@ -1133,9 +1133,9 @@ async function recallFocusAndSettingsAsync() {
 
 function highlightGDay() {
   //  console.log('highlight');
-  //  if (typeof $().effect !== 'undefined') {
+  //  if (typeof dom().effect !== 'undefined') {
   //    setTimeout(function () {
-  //      $('#day, #gDay').effect("highlight", 6000);
+  //      dom('#day, #gDay').effect("highlight", 6000);
   //    },
   //        150);
   //  }
@@ -1514,10 +1514,10 @@ function localizeHtml(host, fnOnEach) {
   // if the target element has child elements, they will be deleted. However, if a child has data-child='x' and resource text has {x}, {y}, etc. the children will be inserted in those spaces.
   // fnOnEach is passed the value and must return an updated value
   const accessKeyList = [];
-  $(host || document)
+  dom(host || document)
     .find("[data-msg]")
-    .each((domNum, dom) => {
-      const el = $(dom);
+    .each((domNum, node) => {
+      const el = dom(node);
       const children = el.children();
       const info = el.data("msg");
       const useDateInfo = el.data("msg-di");
@@ -1547,8 +1547,8 @@ function localizeHtml(host, fnOnEach) {
           value = fnOnEach(value);
         }
         if (target === "html") {
-          $.each(children, (i, c) => {
-            const name = $(c).data("child");
+          dom.each(children, (i, c) => {
+            const name = dom(c).data("child");
             value = value.replace(`{${name}}`, c.outerHTML);
           });
           el.html(value);
@@ -1562,7 +1562,7 @@ function localizeHtml(host, fnOnEach) {
         }
       }
       if (accessKeyFor) {
-        const accessKey = $("<div/>").html(text).find("u").text().substring(0, 1);
+        const accessKey = dom("<div/>").html(text).find("u").text().substring(0, 1);
         if (accessKey) {
           accessKeyList.push({
             id: accessKeyFor,
@@ -1574,7 +1574,7 @@ function localizeHtml(host, fnOnEach) {
   // apply after all done
   for (let a = 0; a < accessKeyList.length; a++) {
     const item = accessKeyList[a];
-    $(`#${item.id}`).attr("accesskey", item.key);
+    dom(`#${item.id}`).attr("accesskey", item.key);
   }
 }
 
