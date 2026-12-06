@@ -29,9 +29,10 @@ body {
       direction: rtl;
     }
 
-    // Keep the upcoming holy day lines off the popup's right edge.
+    // Mirror the 8px left padding the upcoming lines get in left-to-right languages.
     #showUpcoming {
-      padding-right: 6px;
+      padding-left: 0;
+      padding-right: 8px;
     }
 
     // The name stays in the rail's left-to-right box so it still opens to the
