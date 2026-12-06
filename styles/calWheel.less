@@ -43,12 +43,13 @@
   }
 
   #wheelYearHolder {
-    z-index: 22;
-    margin-top: 1.5em; // ensure the year is in the middle of the circle
-    right: -182px;
-    top: 230px;
+    // The year text is anchored at the bottom-right of this SVG.
+    // These offsets put that anchor on the circle center (339, 335).
     position: absolute;
-    text-align: right;
+    z-index: 22;
+    left: 252px;
+    top: 261px;
+    margin: 0;
   }
 
   #wheelYear {

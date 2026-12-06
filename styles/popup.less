@@ -114,7 +114,10 @@ body {
 #pagePlanner {
   display: flex;
   justify-content: flex-end;
+  // Fill the row beside the rail. min-width 0 keeps a wide table from
+  // stretching the popup and adding a second scrollbar.
   flex: 1 1 auto;
+  max-width: none;
   min-width: 0;
   box-sizing: border-box;
 }
@@ -136,6 +139,7 @@ body {
 #pageCal3,
 #pageCal2 {
   flex: 1 1 auto;
+  max-width: none;
   min-width: 0;
   box-sizing: border-box;
 }
@@ -500,6 +504,9 @@ body {
   grid-template-columns: auto auto;
   grid-gap: 3px;
   height: 100%;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: none;
 
   >div {
     border: 1px solid var(--border-strong);
@@ -828,8 +835,8 @@ body {
 
 #pageDay,
 #pageCal1 {
-  // Pack toward the tab rail only when there is spare room. flex-end with
-  // content wider than the page pushed the overflow off the left edge.
+  // Keep the grid on the start side so the rail sits against it and the
+  // labels hang off the outer side, past the page edge.
   justify-content: flex-start;
 }
 
@@ -852,8 +859,20 @@ body {
   overflow: auto;
 }
 
+body:not(.inTab) #pageEvents #specialLists {
+  // The page is already the scroll container. A second overflow here
+  // draws another scrollbar beside it.
+  overflow: visible;
+  min-width: 0;
+  max-width: 100%;
+}
+
 #pageCalWheel {
+  // The wheel is position:absolute, so a shrink-to-fit page collapses
+  // and overflow:hidden removes it. Fill the row beside the rail.
   height: 500px;
+  flex: 1 1 auto;
+  max-width: none;
 }
 
 #show {
@@ -897,9 +916,14 @@ body.ta #sunset {
 }
 
 div.selectPages {
+  // Locked slot. min-width: auto would grow this to the open labels and
+  // shift the page. Labels paint past the outer edge instead.
   width: 20px;
+  min-width: 20px;
   flex: 0 0 20px;
+  position: relative;
   z-index: 100;
+  overflow: visible;
 }
 
 .selectPages .buttons {
@@ -907,13 +931,16 @@ div.selectPages {
   width: 20px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  align-items: flex-end;
+  gap: 1px;
+  align-items: flex-start;
 }
 
 .selectPages .buttons button {
   background-color: var(--rail);
-  border-radius: var(--radius);
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+  border-start-end-radius: 2px;
+  border-end-end-radius: 2px;
   border: none;
   display: flex;
   align-items: center;
@@ -924,11 +951,11 @@ div.selectPages {
   font-weight: 650;
   padding: 0;
   box-sizing: border-box;
-  overflow: hidden;
-  width: 18px;
+  overflow: visible;
+  width: 20px;
   height: 18px;
   margin: 0;
-  transition: width 0.15s ease-out, background-color 0.15s ease-out;
+  transition: background-color 0.15s ease-out;
   text-decoration: none;
   white-space: nowrap;
   position: relative;
@@ -944,32 +971,75 @@ div.selectPages {
   }
 }
 
-.selectPages .buttons button.showing {
-  background-color: var(--rail-active);
-  width: 20px;
+// Popup: the chip stays 20×18. The name is drawn to the left, over the page.
+// A clear sheet under the names keeps :hover while the pointer crosses the gaps.
+body:not(.inTab) .selectPages .buttons {
+  position: relative;
 }
 
-.selectPages .buttons.fakeHover,
-.selectPages .buttons:hover,
-.selectPages .buttons:focus-within {
-  width: auto;
+body:not(.inTab) .selectPages .buttons::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset-inline-end: 0;
+  top: 0;
+  bottom: 0;
+  width: 16em;
+  pointer-events: none;
 }
 
-.selectPages .buttons.fakeHover button,
-.selectPages .buttons:hover button,
-.selectPages .buttons button:focus-visible {
-  width: auto;
-  gap: 4px;
+body:not(.inTab) .selectPages .buttons:hover::before,
+body:not(.inTab) .selectPages .buttons.fakeHover::before {
+  pointer-events: auto;
 }
 
-.selectPages .buttons button:hover,
-.selectPages .buttons button:focus-visible {
+body:not(.inTab) .selectPages .buttons button {
+  z-index: 1;
+}
+
+body:not(.inTab) .selectPages .buttons button .tabName {
+  position: absolute;
+  inset-inline-end: 100%;
+  top: 0;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  padding: 0 6px;
+  background-color: var(--rail);
+  border-start-start-radius: 2px;
+  border-end-start-radius: 2px;
+  visibility: hidden;
+}
+
+body:not(.inTab) .selectPages .buttons:hover .tabName,
+body:not(.inTab) .selectPages .buttons.fakeHover .tabName {
+  visibility: visible;
+}
+
+body:not(.inTab) .selectPages .buttons button:hover .tabName {
   background-color: var(--rail-hover);
 }
 
-.selectPages .buttons button.showing:hover,
-.selectPages .buttons button.showing:focus-visible {
+body:not(.inTab) .selectPages .buttons button.showing .tabName {
   background-color: var(--rail-active);
+}
+
+.selectPages .buttons button.showing {
+  background-color: var(--rail-active);
+  width: 22px;
+  margin-inline-start: -2px;
+  padding-inline-start: 2px;
+  border-radius: 2px;
+}
+
+.selectPages .buttons button:hover {
+  background-color: var(--rail-hover);
+  color: var(--rail-hover-text);
+}
+
+.selectPages .buttons button.showing:hover {
+  background-color: var(--rail-active);
+  color: var(--rail-text);
 }
 
 #ayyamIs0 {
@@ -1799,26 +1869,62 @@ body[data-pageid="pageSetup"] {
   }
 }
 
-@media (min-width: 900px) {
-  // Opened in a tab: keep the names visible instead of a collapsed number strip.
+body.inTab {
+  // Opened in a tab: names stay open. Each one is only as wide as its label.
+  #pageDay,
+  #pageEvents,
+  #pageFast,
+  #pageLists,
+  #pageCal1,
+  #pageReminders,
+  #pageExporter,
+  #pageSetup,
+  #pagePlanner,
+  #pageCalWheel,
+  #pageCalGreg,
+  #pageCal3,
+  #pageCal2 {
+    flex: 1 1 auto;
+    max-width: none;
+  }
+
+  #pageCal1,
+  #pageCalWheel,
+  #pageCalGreg,
+  #pageCal3,
+  #pageCal2 {
+    justify-content: flex-end;
+  }
+
   div.selectPages {
-    width: auto;
+    width: max-content;
+    min-width: 0;
     flex: 0 0 auto;
   }
 
-  .selectPages .buttons {
-    width: 14em;
-    align-items: stretch;
+  .selectPages .buttons,
+  .selectPages .buttons:hover,
+  .selectPages .buttons.fakeHover {
+    width: max-content;
+    align-items: flex-start;
   }
 
   .selectPages .buttons button,
   .selectPages .buttons button.showing,
-  .selectPages .buttons:hover button {
-    width: 100%;
+  .selectPages .buttons:hover button,
+  .selectPages .buttons.fakeHover button {
+    width: max-content;
     height: auto;
-    min-height: 22px;
-    padding-block: 3px;
-    gap: 6px;
+    min-height: 18px;
+    padding: 2px 8px 2px 4px;
+    gap: 4px;
+    border-radius: 2px;
+  }
+
+  .selectPages .buttons button.showing,
+  .selectPages .buttons:hover button.showing {
+    margin-inline-start: -3px;
+    padding-inline-start: 7px;
   }
 }
 

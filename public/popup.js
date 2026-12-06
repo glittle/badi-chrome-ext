@@ -255,7 +255,9 @@ function updateSharedContent(di) {
 
 function changePage(ev, delta) {
   if (ev) {
-    const btn = $(ev.target);
+    // The number and the name are spans inside the button. ev.target is
+    // that span, which has no data-page, so the click looked dead.
+    const btn = $(ev.currentTarget);
     const id = btn.data("page");
     showPage(id);
   } else {
@@ -508,7 +510,14 @@ function showPage(id) {
   }
 
   btns.removeClass("showing").attr("aria-selected", "false");
-  btns.filter('*[data-page="{0}"]'.filledWith(id)).addClass("showing").attr("aria-selected", "true");
+  const showingBtn = btns.filter('*[data-page="{0}"]'.filledWith(id));
+  showingBtn.addClass("showing").attr("aria-selected", "true");
+  // A click focuses the tab. The next number key turns that into a
+  // :focus-visible ring, which stayed on the old tab after the page changed.
+  const active = document.activeElement;
+  if (active && active.closest(".selectPages")) {
+    active.blur();
+  }
 
   thisPage.show();
   pages.not(thisPage).hide();
