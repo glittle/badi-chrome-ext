@@ -882,7 +882,7 @@ body {
   overflow: auto;
 }
 
-body:not(.inTab) #pageEvents #specialLists {
+#pageEvents #specialLists {
   // The page is already the scroll container. A second overflow here
   // draws another scrollbar beside it.
   overflow: visible;
@@ -1811,11 +1811,6 @@ body[data-pageid="pageSetup"] {
   white-space: nowrap;
 }
 
-.inTab {
-  #specialLists {
-    max-height: 85vh;
-  }
-}
 
 @media print {
   @page {

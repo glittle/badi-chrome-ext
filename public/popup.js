@@ -43,21 +43,6 @@ browser.tabs.getCurrent().then((tab) => {
   }
 });
 
-// Function to update the icon color controls based on the current mode
-function updateIconColorControls() {
-  const isAutoMode = common.iconTextColorMode === "auto";
-  
-  // Set the radio button states
-  $("#rbIconColor_Auto").prop("checked", isAutoMode);
-  $("#rbIconColor_Manual").prop("checked", !isAutoMode);
-  
-  // Enable/disable the color picker based on mode
-  $("#iconColorPicker").prop("disabled", isAutoMode);
-  
-  // Set the color picker value
-  $("#iconColorPicker").val(common.iconTextColor);
-}
-
 function attachHandlersInPopup() {
   $("#samples").on("click", "button", copySample);
   $(".btnChangeDay").on("click", changeDay);
@@ -555,11 +540,18 @@ function fitScrollingPageToPopup(page) {
     return;
   }
   el.style.maxHeight = "";
-  const overflow = document.documentElement.scrollHeight - POPUP_MAX_HEIGHT;
+  // innerHeight covers zoom levels where the popup is shorter than 600px.
+  const available = Math.min(POPUP_MAX_HEIGHT, window.innerHeight || POPUP_MAX_HEIGHT);
+  const overflow = document.documentElement.scrollHeight - available;
   if (overflow > 0) {
     el.style.maxHeight = `${Math.max(150, el.offsetHeight - overflow)}px`;
   }
 }
+
+// Chrome sizes the popup after it opens, so check again once it settles.
+window.addEventListener("resize", () => {
+  fitScrollingPageToPopup($(".page").filter(`#${_currentPageId}`));
+});
 
 function updatePageContentWhenVisible(id, di) {
   switch (id) {
