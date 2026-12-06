@@ -17,6 +17,21 @@ body {
 
   &.rtl {
     direction: rtl;
+
+    // Keep the tab rail on the right for every language: lay out the row
+    // and the rail left-to-right, and only the pages' content right-to-left.
+    .mainMiddle,
+    .selectPages {
+      direction: ltr;
+    }
+
+    .mainMiddle > .page {
+      direction: rtl;
+    }
+
+    .selectPages .tabName {
+      direction: rtl;
+    }
   }
 
   &.inTab {
