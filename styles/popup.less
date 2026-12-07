@@ -1149,7 +1149,8 @@ body:not(.inTab) .selectPages .buttons button.showing .tabName {
   color: var(--text-muted);
   position: absolute;
   right: 100px;
-  top: 0;
+  top: 50%;
+  transform: translateY(-50%);
 
   a {
     color: inherit;
@@ -1164,14 +1165,16 @@ body:not(.inTab) .selectPages .buttons button.showing .tabName {
   width: 26px;
   height: 22px;
   right: 20px;
-  top: 0;
+  top: 50%;
+  transform: translateY(-50%);
   display: none;
 }
 
 #tips {
   position: absolute;
   left: 2px;
-  top: 0;
+  top: 50%;
+  transform: translateY(-50%);
   font-size: 85%;
   color: var(--text-muted);
 
@@ -1662,10 +1665,24 @@ button.today.notToday {
 
 .iconArea {
   margin: 3px 0 0 0;
-  text-align: center;
   position: relative;
   clear: both;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   white-space: nowrap;
+
+  // .textLink adds a top margin that drops the version and suggestions
+  // below the calendar icon. Inside this row the flex alignment owns the centre.
+  a.textLink {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+
+  #linkWebStore {
+    display: flex;
+    line-height: 0;
+  }
 }
 
 // Today page only. Sits on the version line; hidden with the rest of that page.
@@ -1674,7 +1691,6 @@ button.today.notToday {
   align-items: center;
   gap: 4px;
   margin-inline-start: 8px;
-  vertical-align: middle;
 }
 
 #todayLang {
