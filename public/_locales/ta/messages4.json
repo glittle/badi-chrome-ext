@@ -277,6 +277,52 @@
         "message": "ltr",
         "description": "Do not translate. Either \"ltr\" or \"rtl\". For example, Persian and Hebrew would use \"rtl\""
     },
+    "fieldBYear": {
+        "message": "படீ' வருடம்"
+    },
+    "fieldBMonth": {
+        "message": "படீ' மாதம்"
+    },
+    "fieldBDay": {
+        "message": "படீ' நாள்"
+    },
+    "fieldIconColor": {
+        "message": "சின்ன உரை நிறம்"
+    },
+    "retryLocation": {
+        "message": "இந்த இடத்தை மீண்டும் கண்டுபிடிக்க முயலவும்"
+    },
+    "printPage": {
+        "message": "அச்சிடு"
+    },
+    "detectLocation": {
+        "message": "இருப்பிடத்தை தானாகக் கண்டறி",
+        "description": "Tooltip and accessible name for the refresh button beside Location Information. It clears a typed location and detects the place from the browser."
+    },
+    "locationManual": {
+        "message": " (கைமுறையாக உள்ளிடப்பட்டது)",
+        "description": "Shown after the refresh icon when latitude and longitude were typed. The leading space is intentional."
+    },
+    "themeAuto": {
+        "message": "தானியங்கி",
+        "description": "Popup theme that follows the system"
+    },
+    "themeButton": {
+        "message": "தீம்: {0}",
+        "description": "Tooltip and accessible name for the theme button. {0} is Light, Dark, or Auto."
+    },
+    "themeDark": {
+        "message": "இருண்ட",
+        "description": "Popup theme"
+    },
+    "themeHeading": {
+        "message": "தீம்",
+        "description": "Setup page heading for the light, dark, or auto theme"
+    },
+    "themeLight": {
+        "message": "வெளிர்",
+        "description": "Popup theme"
+    },
     "timeFormat12": {
         "message": "{ampm} {time}",
         "description": "used when use24HourClock is set to false"

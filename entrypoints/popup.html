@@ -10,7 +10,7 @@
     <link href="/cal3.css" rel="stylesheet" />
     <link href="/calWheel.css" rel="stylesheet" />
     <link href="/calGreg.css" rel="stylesheet" />
-    <script src="/third-party/jquery-3.7.1.min.js"></script>
+    <script src="/dom.js"></script>
     <script src="/third-party/dayjs.min.js"></script>
     <script src="/third-party/browser-polyfill.min.js"></script>
   </head>
@@ -92,7 +92,7 @@
           <!--<div id=gDayWithSunset></div>-->
           <div id="locationErrorHolder">
             <button type="button" class="btnRetry" data-msg="aria-label:retryLocation">
-              <span class="btnRetryImg"></span>
+              <span class="btnRetryImg"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.65 6.35A7.95 7.95 0 0 0 12 4C7.58 4 4.01 7.58 4.01 12S7.58 20 12 20c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18a6 6 0 1 1 0-12c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></span>
             </button>
             <span id="locationError" data-msg="_id_"></span>
           </div>
@@ -784,21 +784,33 @@
                 </div>
               </div>
             </div>
+            <h3 data-msg="themeHeading"></h3>
+            <div>
+              <div class="pageSetupInput2 themeChoices">
+                <label class="themeChoice">
+                  <input type="radio" name="popupTheme" value="light" />
+                  <span data-msg="themeLight"></span>
+                </label>
+                <label class="themeChoice">
+                  <input type="radio" name="popupTheme" value="dark" />
+                  <span data-msg="themeDark"></span>
+                </label>
+                <label class="themeChoice">
+                  <input type="radio" name="popupTheme" value="auto" />
+                  <span data-msg="themeAuto"></span>
+                </label>
+              </div>
+            </div>
             <h3 data-msg="setupLangH3"></h3>
             <div>
               <div class="pageSetupInput2">
                 <label>
-                  <select id="setupLang"></select>
+                  <select id="setupLang" class="langPicker"></select>
                   <div id="setupLangPct"></div>
                 </label>
               </div>
             </div>
-            <h3 class="setupPlace">
-              <span data-msg="exportIncludeLocation"></span>
-              <button type="button" class="btnRetry" data-msg="aria-label:retryLocation">
-                <span class="btnRetryImg"></span>
-              </button>
-            </h3>
+            <h3 class="setupPlace"><span data-msg="exportIncludeLocation"></span><button type="button" class="btnRetry" data-msg="aria-label:detectLocation,title:detectLocation"><span class="btnRetryImg"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.65 6.35A7.95 7.95 0 0 0 12 4C7.58 4 4.01 7.58 4.01 12S7.58 20 12 20c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18a6 6 0 1 1 0-12c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></span></button><span id="locationManualNote" class="locationManualNote" data-msg="locationManual"></span></h3>
             <div class="setupPlace">
               <div>
                 <label>
@@ -858,6 +870,27 @@
           <a id="linkWebStore" href="" target="webstore"><img id="logo" data-msg="alt:webstore,title:webstore" src="/badi19a-22.png" /></a>
 
           <a id="linkWebStoreSupport" class="textLink" href="" target="webstore" data-msg="suggestions,title:suggestionsTitle"></a>
+
+          <span class="popupPrefs">
+            <select id="todayLang" class="langPicker" data-msg="aria-label:setupLangH3"></select>
+            <button type="button" id="btnTheme" data-mode="auto">
+              <svg class="themeIcon themeIcon-light" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="3.4" fill="none" stroke="currentColor" stroke-width="2"></circle>
+                <path
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  d="M12 3.2v2.1M12 18.7v2.1M4.6 4.6l1.5 1.5M17.9 17.9l1.5 1.5M3.2 12h2.1M18.7 12h2.1M4.6 19.4l1.5-1.5M17.9 6.1l1.5-1.5"></path>
+              </svg>
+              <svg class="themeIcon themeIcon-dark" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="currentColor" d="M14.6 2.7a8.4 8.4 0 1 0 6.8 13.1A6.7 6.7 0 0 1 14.6 2.7z"></path>
+              </svg>
+              <svg class="themeIcon themeIcon-auto" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.8"></circle>
+                <path fill="currentColor" d="M12 3.8a8.2 8.2 0 0 0 0 16.4V3.8z"></path>
+              </svg>
+            </button>
+          </span>
 
           <button type="button" id="btnOpen" data-msg="title:browserMenuOpen,aria-label:browserMenuOpen">
             <img src="/popout.png" alt="" />

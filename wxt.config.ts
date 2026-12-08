@@ -101,10 +101,11 @@ export default defineConfig({
       ...sharedManifest,
       browser_specific_settings: {
         gecko: {
-          id: "badi-calendar@glittle.org",
+          id: "glen.little.ffBadi@gmail.com",
           strict_min_version: "121.0",
+          // Coordinates are sent to the Geocoding API for the place name.
           data_collection_permissions: {
-            required: ["technicalData"],
+            required: ["locationInfo"],
           },
         },
       },
@@ -121,10 +122,27 @@ export default defineConfig({
       await compileStyles(wxt.config.outDir);
       if (wxt.config.command === "serve") watchStyles(wxt.config.outDir);
     },
-    "build:manifestGenerated": (_wxt, manifest) => {
+    "build:manifestGenerated": (wxt, manifest) => {
       // Dev mode injects a reload worker. Keep the classic service worker,
-      // which importScripts() the existing libraries. Firefox MV3 can load
-      // that same worker (importScripts does not run in a background page).
+      // which importScripts() the existing libraries.
+      // Firefox release builds lock extensions.backgroundServiceWorker.enabled
+      // off (Nightly only). A background.scripts page loads the same files.
+      if (wxt.config.browser === "firefox") {
+        manifest.background = {
+          scripts: [
+            "third-party/browser-polyfill.min.js",
+            "third-party/dayjs.min.js",
+            "third-party/utc.js",
+            "third-party/timezone.js",
+            "suncalc.js",
+            "holyDays.js",
+            "shared.js",
+            "reminders_engine.js",
+            "service_worker.js",
+          ],
+        };
+        return;
+      }
       manifest.background = {
         service_worker: "service_worker.js",
       };

@@ -124,18 +124,35 @@ var createSunCalc = function () {
   // calculates sun times for a given date and latitude/longitude
 
   SunCalc.getTimes = function (date, lat, lng) {
-    const key = `${date.toISOString()}${lat}${lng}`;
+    // The Julian day is taken from the timestamp. A time near local midnight
+    // rounds to the neighbouring solar day: west of UTC that is the previous
+    // evening, and the clock then reads like a morning sunset. Anchor on
+    // local noon of the same civil day so the result is that day's sunset.
+    // getTime, not instanceof: a Date from another frame is still a real time.
+    var stamp = date && typeof date.getTime === "function" ? date.getTime() : NaN;
+    var civil = !isNaN(stamp)
+      ? new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0, 0)
+      : date;
+    var latNum = +lat;
+    var lngNum = +lng;
+    var key = civil && typeof civil.getTime === "function" && !isNaN(civil.getTime())
+      ? `${civil.toISOString()}${latNum}${lngNum}`
+      : "";
 
-    if (_knownTimes[key]) {
+    if (key && _knownTimes[key]) {
       // console.log("%csuncalc re-use known:", "color:lightgreen", key);
       return _knownTimes[key];
     }
 
-    // Glen - override
-    if (!common.locationKnown) {
-      var dt2 = dayjs(date).toDate();
+    // Glen - override. Coordinates that are not numbers yet must not be
+    // cached or formatted: getTimeDisplay turns an Invalid Date into "NaN:aN".
+    if (!isFinite(latNum) || !isFinite(lngNum)) {
+      if (common.locationKnown) {
+        return { sunset: new Date(NaN), sunrise: new Date(NaN) };
+      }
+      var dt2 = new Date(civil && typeof civil.getTime === "function" ? civil.getTime() : Date.now());
       dt2.setHours(18, 30, 0, 0);
-      var dt3 = dayjs(date).toDate();
+      var dt3 = new Date(civil && typeof civil.getTime === "function" ? civil.getTime() : Date.now());
       dt3.setHours(6, 30, 0, 0);
       return {
         sunset: dt2,
@@ -143,9 +160,9 @@ var createSunCalc = function () {
       };
     }
 
-    var lw = rad * -lng,
-      phi = rad * lat,
-      d = toDays(date),
+    var lw = rad * -lngNum,
+      phi = rad * latNum,
+      d = toDays(civil),
       n = julianCycle(d, lw),
       ds = approxTransit(0, lw, n),
       M = solarMeanAnomaly(ds),

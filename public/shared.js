@@ -56,58 +56,30 @@ var _remindersEngine = {};
 
 var _inTab = false;
 
-// Make sure this function is globally accessible
-function openInTab() {
-  console.log("Opening popup in a new tab from shared.js");
-  browser.tabs.create({ url: "popup.html" });
+function normalizePopupTheme(mode) {
+  return mode === "light" || mode === "dark" || mode === "auto" ? mode : "auto";
 }
 
-// Function to update icon color based on browser color scheme
-// Function to show the icon with the current date and color
-function showIcon() {
-  try {
-    if (!_di || !_di.bDay) {
-      console.log("Date info not available yet for icon");
-      return;
-    }
-
-    // Use the color from common settings
-    const textColor = common.iconTextColor || "#000000";
-
-    // Create a dynamic icon with the current Badí' day
-    const canvas = new OffscreenCanvas(48, 48);
-    const ctx = canvas.getContext("2d");
-
-    // Clear canvas
-    ctx.clearRect(0, 0, 48, 48);
-
-    // Background
-    ctx.fillStyle = "transparent";
-    ctx.fillRect(0, 0, 48, 48);
-
-    // Text settings
-    ctx.fillStyle = textColor;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-
-    // Draw day number
-    ctx.font = "bold 24px Arial";
-    ctx.fillText(_di.bDay.toString(), 24, 24);
-
-    // Convert to ImageData and set as icon
-    const imageData = ctx.getImageData(0, 0, 48, 48);
-
-    // Set the icon
-    browser.action.setIcon({ imageData: imageData });
-
-    // Set the title (tooltip)
-    const title = common.formatToolTip1.filledWith(_di) + "\n" + common.formatToolTip2.filledWith(_di);
-    browser.action.setTitle({ title: title });
-
-    _iconPrepared = true;
-    console.log("Icon updated with color:", textColor);
-  } catch (error) {
-    console.error("Error updating icon:", error);
+// Apply the saved popup theme. Auto follows the system (the media query in
+// colors.less). Safe to call from the service worker, which has no document.
+function applyPopupTheme(mode) {
+  const theme = normalizePopupTheme(mode);
+  common.popupTheme = theme;
+  if (typeof document === "undefined") {
+    return;
+  }
+  document.documentElement.setAttribute("data-theme", theme);
+  const btn = document.getElementById("btnTheme");
+  if (btn) {
+    btn.setAttribute("data-mode", theme);
+    const nameKey = theme === "light" ? "themeLight" : theme === "dark" ? "themeDark" : "themeAuto";
+    const label = getMessage("themeButton").filledWith(getMessage(nameKey));
+    btn.title = label;
+    btn.setAttribute("aria-label", label);
+  }
+  const radio = document.querySelector(`input[name="popupTheme"][value="${theme}"]`);
+  if (radio) {
+    radio.checked = true;
   }
 }
 
@@ -151,6 +123,7 @@ var localStorageKey = {
   locationName: "locationName",
   locationNameKnown: "locationNameKnown",
   locationLong: "locationLong",
+  locationManual: "locationManual",
   reminderDefinitions: "reminderDefinitions",
   updateVersion: "updateVersion",
 };
@@ -170,6 +143,7 @@ var syncStorageKey = {
   includeHolyDays: "includeHolyDays",
   jumpTo: "jumpTo",
   language: "language",
+  popupTheme: "popupTheme", // "light", "dark", "auto"
   optOutGa: "optOutGa",
   planWhat: "planWhat",
   // planner_{ids}: "planner_{ids}",
@@ -184,7 +158,11 @@ var browserType = {
   Edge: "Edge",
 };
 
-var browserHostType = browserType.Chrome; // hard coded in the Chrome version of the extension
+// Chromium packages (Chrome and Edge) stay on the Chrome host: Edge has no
+// separate store strings. Firefox is detected so that package gets Firefox
+// store links, key codes, and the body.Firefox rules.
+var browserHostType =
+  typeof navigator !== "undefined" && /Firefox\//.test(navigator.userAgent) ? browserType.Firefox : browserType.Chrome;
 
 var common = {};
 
@@ -213,6 +191,9 @@ async function prepareForBackgroundAndPopupAsync() {
   // Get user's preferred icon color or use auto mode
   common.iconTextColorMode = await getFromStorageLocalAsync(localStorageKey.iconTextColorMode, "auto");
   common.iconTextColor = await getFromStorageLocalAsync(localStorageKey.iconTextColor, "#000000");
+
+  // Missing value stays auto, so existing installs keep following the system.
+  applyPopupTheme(await getFromStorageSyncAsync(syncStorageKey.popupTheme, "auto"));
 
   // If in auto mode, set the color based on the browser's color scheme
   if (common.iconTextColorMode === "auto") {
@@ -244,6 +225,11 @@ async function prepareForBackgroundAndPopupAsync() {
   common.locationKnown = await getFromStorageLocalAsync(localStorageKey.locationKnown);
   common.locationName = await getFromStorageLocalAsync(localStorageKey.locationName);
   common.locationNameKnown = await getFromStorageLocalAsync(localStorageKey.locationNameKnown);
+  // True when the user typed the coordinates. Automatic geolocation must not replace them.
+  common.locationManual = await getFromStorageLocalAsync(localStorageKey.locationManual, false);
+  // The stored name belongs to the language that was current when it was saved.
+  // Seed once, so a later language change does not file that name under the new language.
+  seedLocationNameCacheFromStorage();
 
   common.customFormats = await getFromStorageSyncAsync(syncStorageKey.customFormats, []);
   common.googleUid = await getFromStorageLocalAsync(localStorageKey.googleUid, null);
@@ -311,17 +297,17 @@ async function prepareSharedForPopup() {
   //  integrateIntoGoogleCalendar: await getFromStorageLocalAsync(localStorageKey.enableGCal, true),
 
   // must be set immediately for tab managers to see this name
-  $("#windowTitle").text(getMessage("title"));
+  dom("#windowTitle").text(getMessage("title"));
 
   // see messages.json for translations and local names
 
-  $("#loadingMsg").html(getMessage("browserActionTitle"));
+  dom("#loadingMsg").html(getMessage("browserActionTitle"));
 
   startGettingLocation();
 
   const langCode = common.languageCode.slice(0, 2);
 
-  $("body")
+  dom("body")
     .addClass(common.languageCode)
     .addClass(common.languageDir)
     .addClass(langCode)
@@ -382,7 +368,7 @@ async function prepareSharedForPopup() {
   // if viewing first page, show now
   if (_currentPageId === "pageDay") {
     adjustHeight();
-    $("#initialCover").hide();
+    dom("#initialCover").hide();
   }
 }
 
@@ -752,9 +738,43 @@ function getDateInfo(targetTime, onlyStamp) {
   //  getUpcoming(di);
   //}
 
-  _knownDateInfos[targetTimeLocal] = di;
+  // Don't remember a result from before the coordinates were usable.
+  // The next call, once the location is ready, fills in the real sunset.
+  const coordsReady = !!(common.locationKnown && Number.isFinite(+common.locationLat) && Number.isFinite(+common.locationLong));
+  const sunsetReady = !!(frag2SunTimes.sunset && typeof frag2SunTimes.sunset.getTime === "function" && !Number.isNaN(frag2SunTimes.sunset.getTime()));
+  if (coordsReady && sunsetReady) {
+    _knownDateInfos[targetTimeLocal] = di;
+  }
 
   return di;
+}
+
+// Month 0 is Ayyám-i-Há, between month 18 (Mulk) and month 19 (`Alá').
+// Next from 18 stops on 0, then 19. Previous from 19 stops on 0, then 18.
+function stepBadiMonth(year, month, delta) {
+  let y = year;
+  let m = month;
+  if (y < 1 || y > 1000 || !delta) {
+    return { year: y, month: m };
+  }
+  const dir = delta < 0 ? -1 : 1;
+  const steps = Math.min(Math.abs(delta), 40);
+  for (let i = 0; i < steps; i++) {
+    if (dir > 0) {
+      if (m === 18) m = 0;
+      else if (m === 0) m = 19;
+      else if (m === 19) {
+        m = 1;
+        y += 1;
+      } else m += 1;
+    } else if (m === 19) m = 0;
+    else if (m === 0) m = 18;
+    else if (m === 1) {
+      m = 19;
+      y -= 1;
+    } else m -= 1;
+  }
+  return { year: y, month: m };
 }
 
 function getElementNum(num) {
@@ -910,6 +930,9 @@ function determineDaysAway(di, moment1, moment2, sameDay) {
 }
 
 function getTimeDisplay(d, use24) {
+  if (!d || typeof d.getTime !== "function" || Number.isNaN(d.getTime())) {
+    return "";
+  }
   const hoursType = use24HourClock || use24 === 24 ? 24 : 0;
   const show24Hour = hoursType === 24;
   const hours24 = d.getHours();
@@ -932,55 +955,212 @@ function getTimeDisplay(d, use24) {
   return time;
 }
 
-async function startGetLocationNameAsync() {
-  // debugger;
+// Names already looked up this session, keyed by coordinates and language.
+// Storage keeps only the name for the current language. This map is not stored.
+var _locationNameCache = {};
+var _locationNameCacheSeeded = false;
 
-  try {
-    const unknownLocation = getMessage("noLocationName");
-    const lat = common.locationLat;
-    const long = common.locationLong;
-    if (!lat || !long) {
-      common.locationName = unknownLocation;
-      // console.log("No location, so not getting location name");
-      return;
+function locationNameCacheKey(lat, long, languageCode) {
+  return `${Number(lat)},${Number(long)}|${languageCode}`;
+}
+
+function clearLocationNameCache() {
+  _locationNameCache = {};
+}
+
+function seedLocationNameCacheFromStorage() {
+  if (_locationNameCacheSeeded) {
+    return;
+  }
+  _locationNameCacheSeeded = true;
+  if (!common.locationLat || !common.locationLong || !common.languageCode) {
+    return;
+  }
+  if (!common.locationNameKnown || !common.locationName) {
+    return;
+  }
+  _locationNameCache[locationNameCacheKey(common.locationLat, common.locationLong, common.languageCode)] = common.locationName;
+}
+
+function findLocationName(typeName, results, getLastMatch) {
+  let match = null;
+  const list = results || [];
+  for (let r = 0; r < list.length; r++) {
+    const result = list[r];
+    if (result.types.indexOf(typeName) !== -1) {
+      match = result.formatted_address;
+      if (!getLastMatch) {
+        return match;
+      }
     }
-    // console.log("Getting location name for", lat, long);
+  }
+  return match;
+}
 
-    // Send a message to the background script to get the city name
-    browser.runtime
-      .sendMessage({
-        action: "getCityName",
-        lat: lat,
-        long: long,
-        unknownLocation: unknownLocation,
-      })
-      .then((response) => {
-        const location = response.city || unknownLocation;
-        // console.log("Location:", location);
+// Geocoding API key. Restricted to the Geocoding API; the Cloud project has a 1,000 request/day quota.
+async function fetchCityNameAsync(lat, long, languageCode) {
+  const key = "AIzaSyAURnmEv_3iDQNwEuqWosERggnbJhJPymc";
+  const url = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${long}&language=${encodeURIComponent(languageCode)}&key=${key}`;
+  const response = await fetch(url);
+  if (!response || !response.ok) {
+    return { ok: false };
+  }
+  const data = await response.json();
+  if (!data || data.error_message || data.status !== "OK" || !data.results || !data.results.length) {
+    return { ok: false };
+  }
+  const city = findLocationName("locality", data.results) || findLocationName("political", data.results);
+  if (!city || city === "Error" || city === "Unknown") {
+    return { ok: false };
+  }
+  return { ok: true, city };
+}
 
-        putInStorageLocalAsync(localStorageKey.locationName, location);
-        common.locationName = location;
+async function storeCurrentLocationNameAsync(name) {
+  common.locationName = name;
+  common.locationNameKnown = true;
+  await putInStorageLocalAsync(localStorageKey.locationName, name);
+  await putInStorageLocalAsync(localStorageKey.locationNameKnown, true);
+}
 
-        const known = location !== unknownLocation;
-        putInStorageLocalAsync(localStorageKey.locationNameKnown, known);
-        common.locationNameKnown = known;
+function refreshShownLocationNames() {
+  if (typeof showLocation === "function") {
+    showLocation();
+    return;
+  }
+  updateLocationNameElements();
+}
 
-        stopLoaderButton();
+function updateLocationNameElements() {
+  if (typeof dom !== "function") {
+    return;
+  }
+  dom(".place").html(common.locationName);
+  dom(".placeName").text(common.locationName);
+  if (typeof document === "undefined") {
+    return;
+  }
+  const header = document.querySelector("#plannerResultsHead th[rowspan='2']");
+  if (!header) {
+    return;
+  }
+  const text = getMessage("plannerStartSunsetForLocation").filledWith(common.locationName);
+  header.textContent = text;
+  const titled = document.querySelectorAll("#plannerResultsHead th[title]");
+  for (let i = 0; i < titled.length; i++) {
+    titled[i].title = text;
+  }
+}
 
-        if (typeof _inPopupPage !== "undefined") {
-          showLocation();
-        }
-      });
+// common.languageCode is already the new language. previousLanguage is the one it replaced.
+// A name cached for these coordinates in the new language is reused and not fetched again.
+async function refetchLocationNameForLanguageAsync(previousLanguage) {
+  if (!common.languageCode || common.languageCode === previousLanguage) {
+    return { refreshed: false };
+  }
+  if (!common.locationLat || !common.locationLong) {
+    return { refreshed: false };
+  }
+  const key = locationNameCacheKey(common.locationLat, common.locationLong, common.languageCode);
+  const cached = _locationNameCache[key];
+  if (cached) {
+    await storeCurrentLocationNameAsync(cached);
+    refreshShownLocationNames();
+    return { refreshed: true, cached: true, city: cached };
+  }
+  const previousName = common.locationName;
+  const previousKnown = common.locationNameKnown;
+  let result;
+  try {
+    result = await fetchCityNameAsync(common.locationLat, common.locationLong, common.languageCode);
   } catch (error) {
     console.log(error);
+    result = { ok: false };
+  }
+  if (!result || !result.ok || !result.city) {
+    common.locationName = previousName;
+    common.locationNameKnown = previousKnown;
+    return { refreshed: false, kept: previousName };
+  }
+  _locationNameCache[key] = result.city;
+  await storeCurrentLocationNameAsync(result.city);
+  refreshShownLocationNames();
+  return { refreshed: true, city: result.city };
+}
+
+async function startGetLocationNameAsync() {
+  const lat = common.locationLat;
+  const long = common.locationLong;
+  if (!lat || !long) {
+    return { ok: false };
+  }
+  const previousName = common.locationName;
+  const previousKnown = common.locationNameKnown;
+  try {
+    const response = await browser.runtime.sendMessage({
+      action: "getCityName",
+      lat: lat,
+      long: long,
+    });
+    if (!response || !response.ok || !response.city) {
+      common.locationName = previousName;
+      common.locationNameKnown = previousKnown;
+      return { ok: false, kept: previousName };
+    }
+    _locationNameCache[locationNameCacheKey(lat, long, common.languageCode)] = response.city;
+    await storeCurrentLocationNameAsync(response.city);
+    refreshShownLocationNames();
+    return { ok: true, city: response.city };
+  } catch (error) {
+    console.log(error);
+    common.locationName = previousName;
+    common.locationNameKnown = previousKnown;
+    return { ok: false, kept: previousName };
+  } finally {
+    stopLoaderButton();
   }
 }
 
 function stopLoaderButton() {
-  $(".btnRetry").removeClass("active");
+  dom(".btnRetry").removeClass("active");
+}
+
+function updateLocationManualLabel() {
+  if (typeof dom !== "function") {
+    return;
+  }
+  const note = dom("#locationManualNote");
+  if (!note || !note.length) {
+    return;
+  }
+  note.toggleClass("is-on", !!common.locationManual);
+}
+
+// Called when the user types or edits latitude or longitude.
+async function noteManualLocationEdit() {
+  if (common.locationManual) {
+    return;
+  }
+  common.locationManual = true;
+  updateLocationManualLabel();
+  await putInStorageLocalAsync(localStorageKey.locationManual, true);
+}
+
+// The refresh button: forget the typed lock, then ask the browser once.
+async function refreshLocationFromBrowser() {
+  common.locationManual = false;
+  common.locationNameKnown = false;
+  updateLocationManualLabel();
+  await putInStorageLocalAsync(localStorageKey.locationManual, false);
+  startGettingLocation();
 }
 
 function startGettingLocation() {
+  // Popup open, startup, and the background script all come through here.
+  // A typed location stays until the user clicks the refresh icon.
+  if (common.locationManual) {
+    return;
+  }
   const positionOptions = {
     enableHighAccuracy: false,
     maximumAge: Number.POSITIVE_INFINITY,
@@ -989,13 +1169,14 @@ function startGettingLocation() {
   navigator.geolocation.getCurrentPosition(setLocationAsync, noLocationAsync, positionOptions); // this triggers immediately
 }
 
-function notifyLocationChanged() {
+async function notifyLocationChanged() {
   // The popup and the service worker each keep their own `common` object.
   // After coordinates are stored, the worker must reload them so sunset alarms and the icon update.
+  // Await it so the worker drops cached names before the new lookup is stored.
   if (typeof _inPopupPage === "undefined") {
     return;
   }
-  browser.runtime.sendMessage({ action: "locationChanged" }).catch(() => {});
+  await browser.runtime.sendMessage({ action: "locationChanged" }).catch(() => {});
 }
 
 async function persistLocationAsync() {
@@ -1007,12 +1188,23 @@ async function persistLocationAsync() {
 }
 
 async function setLocationAsync(position) {
+  // Ignore a result that was already in flight when the user started typing.
+  if (common.locationManual) {
+    if (typeof dom === "function") {
+      stopLoaderButton();
+    }
+    return;
+  }
   const lat = position.coords.latitude;
   const lng = position.coords.longitude;
-  if (+common.locationLat === lat && +common.locationLong === lng && common.locationNameKnown) {
+  const samePlace = +common.locationLat === lat && +common.locationLong === lng;
+  if (samePlace && common.locationNameKnown) {
     // no changes
     // console.log("Location:", common.locationName, common.locationNameKnown);
     return;
+  }
+  if (!samePlace) {
+    clearLocationNameCache();
   }
 
   // Assign first, then store. Writing the previous (often missing) values removed the keys.
@@ -1026,8 +1218,8 @@ async function setLocationAsync(position) {
   await persistLocationAsync();
 
   if (typeof _inPopupPage !== "undefined") {
-    $("#inputLat").val(common.locationLat);
-    $("#inputLng").val(common.locationLong);
+    dom("#inputLat").val(common.locationLat);
+    dom("#inputLng").val(common.locationLong);
     await updateLocationAsync(true);
   } else {
     await refreshDateInfoAndShowAsync();
@@ -1037,7 +1229,10 @@ async function setLocationAsync(position) {
 }
 
 async function noLocationAsync(err) {
-  if (common.locationNameKnown) {
+  if (common.locationManual || common.locationNameKnown) {
+    if (typeof dom === "function") {
+      stopLoaderButton();
+    }
     return;
   }
 
@@ -1102,9 +1297,9 @@ async function recallFocusAndSettingsAsync() {
 
 function highlightGDay() {
   //  console.log('highlight');
-  //  if (typeof $().effect !== 'undefined') {
+  //  if (typeof dom().effect !== 'undefined') {
   //    setTimeout(function () {
-  //      $('#day, #gDay').effect("highlight", 6000);
+  //      dom('#day, #gDay').effect("highlight", 6000);
   //    },
   //        150);
   //  }
@@ -1483,10 +1678,10 @@ function localizeHtml(host, fnOnEach) {
   // if the target element has child elements, they will be deleted. However, if a child has data-child='x' and resource text has {x}, {y}, etc. the children will be inserted in those spaces.
   // fnOnEach is passed the value and must return an updated value
   const accessKeyList = [];
-  $(host || document)
+  dom(host || document)
     .find("[data-msg]")
-    .each((domNum, dom) => {
-      const el = $(dom);
+    .each((domNum, node) => {
+      const el = dom(node);
       const children = el.children();
       const info = el.data("msg");
       const useDateInfo = el.data("msg-di");
@@ -1516,8 +1711,8 @@ function localizeHtml(host, fnOnEach) {
           value = fnOnEach(value);
         }
         if (target === "html") {
-          $.each(children, (i, c) => {
-            const name = $(c).data("child");
+          dom.each(children, (i, c) => {
+            const name = dom(c).data("child");
             value = value.replace(`{${name}}`, c.outerHTML);
           });
           el.html(value);
@@ -1531,7 +1726,7 @@ function localizeHtml(host, fnOnEach) {
         }
       }
       if (accessKeyFor) {
-        const accessKey = $("<div/>").html(text).find("u").text().substring(0, 1);
+        const accessKey = dom("<div/>").html(text).find("u").text().substring(0, 1);
         if (accessKey) {
           accessKeyList.push({
             id: accessKeyFor,
@@ -1543,7 +1738,7 @@ function localizeHtml(host, fnOnEach) {
   // apply after all done
   for (let a = 0; a < accessKeyList.length; a++) {
     const item = accessKeyList[a];
-    $(`#${item.id}`).attr("accesskey", item.key);
+    dom(`#${item.id}`).attr("accesskey", item.key);
   }
 }
 

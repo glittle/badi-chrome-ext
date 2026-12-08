@@ -41,7 +41,7 @@
       }
     });
 
-    $(".exportOptionList").html(template.filledWithEach(items));
+    dom(".exportOptionList").html(template.filledWithEach(items));
 
     localizeHtml(".exportOptionList", (originalValue) => {
       let value = originalValue;
@@ -63,14 +63,14 @@
     alerts.forEach((a) => {
       a.t = getMessage(`exportAlert_${a.v}`);
     });
-    $("#exporterIncludeAlertMin").html('<option value="{v}">{t}</option>'.filledWithEach(alerts));
+    dom("#exporterIncludeAlertMin").html('<option value="{v}">{t}</option>'.filledWithEach(alerts));
 
     setByYear();
   };
   const setByYear = (highlight) => {
-    const select = $("#exporterDateRange");
+    const select = dom("#exporterDateRange");
     select.find("option").each((i, el) => {
-      const option = $(el);
+      const option = dom(el);
       const key = option.attr("id");
       const parts = key.split("_");
       const type = parts[1];
@@ -99,14 +99,14 @@
     _lines = [];
     _forCsv = !!asCsv;
     _nowCalDate = calFormat(new Date());
-    _includeLocation = $("#exporterIncludeLocation").is(":checked");
-    _includeAlert = $("#exporterIncludeAlert").is(":checked");
+    _includeLocation = dom("#exporterIncludeLocation").is(":checked");
+    _includeAlert = dom("#exporterIncludeAlert").is(":checked");
 
     addLine("BEGIN:VCALENDAR");
     addLine("VERSION:2.0");
     addLine("CALSCALE:GREGORIAN");
     addLine("METHOD:PUBLISH");
-    addLine(`X-WR-CALNAME:${$("#exporterName").val()}`);
+    addLine(`X-WR-CALNAME:${dom("#exporterName").val()}`);
     addLine(`X-WR-TIMEZONE:${dayjs.tz.guess()}`);
     addLine(
       `X-WR-CALDESC:${getMessage("exportCalendarDescription", {
@@ -120,7 +120,7 @@
     addLine("");
   };
   const addEntries = () => {
-    const ddl = $("#exporterDateRange");
+    const ddl = dom("#exporterDateRange");
     if (!ddl.val()) {
       ddl[0].selectedIndex = 0;
     }
@@ -153,7 +153,7 @@
         return;
     }
 
-    const wantedEventTypes = $(".exportOptionList input:checked")
+    const wantedEventTypes = dom(".exportOptionList input:checked")
       .map((i, el) => el.value)
       .get();
     console.log(wantedEventTypes);
@@ -266,7 +266,7 @@ END:VEVENT
 
     //log(dayName, holyDayInfo, di);
 
-    let targetTime = holyDayInfo.Time || $("#eventStart").val();
+    let targetTime = holyDayInfo.Time || dom("#eventStart").val();
     let startTime;
 
     if (targetTime === "SS2") {
@@ -351,7 +351,7 @@ END:VEVENT
 
     //log(dayName, feastInfo, di);
 
-    const targetTime = $("#eventStart").val();
+    const targetTime = dom("#eventStart").val();
 
     const startTime = new Date(di.frag1.getTime());
     const timeHour = +targetTime.slice(0, 2);
@@ -456,7 +456,7 @@ END:VEVENT
     if (!_includeAlert) {
       return;
     }
-    const alertOffset = $("#exporterIncludeAlertMin").val();
+    const alertOffset = dom("#exporterIncludeAlertMin").val();
     const sign = alertOffset[0] === "B" ? "-" : "";
     const num = alertOffset.substr(1);
     addLine("BEGIN:VALARM");
@@ -540,15 +540,15 @@ END:VEVENT
           //}
           html.push(`${_lines[i]}\n`);
         }
-        $("#exporterTest").show().val(html.join(""));
-        $("#btnHideSample").show();
+        dom("#exporterTest").show().val(html.join(""));
+        dom("#btnHideSample").show();
         break;
       }
       case "google":
         break;
       case "file": {
         //TODO: name file with content and time stamp
-        const wantedEventTypes = $(".exportOptionList input:checked")
+        const wantedEventTypes = dom(".exportOptionList input:checked")
           .map((i, el) => el.value.replace(/\_/g, ""))
           .get();
         const filename = "Badi__{0}_{1}.ics".filledWith(wantedEventTypes.join("_"), dayjs().format("DDHHmmss"));
@@ -568,88 +568,88 @@ END:VEVENT
   };
   const updateTotalToExport = () => {
     let total = 0;
-    $("#pageExporter input[type=checkbox]:checked").each((i, el) => {
-      total += $(el).data("num") || 0;
+    dom("#pageExporter input[type=checkbox]:checked").each((i, el) => {
+      total += dom(el).data("num") || 0;
     });
-    $("#exportNum").text(total);
+    dom("#exportNum").text(total);
   };
   const saveValue = (ev) => {
     const input = ev.target;
     putInStorageSyncAsync(`exporter_${input.id}`, input.value);
   };
   const clearQuickPick = () => {
-    $("#pageExporter input[type=checkbox]:checked, #exporterIncludeAlert").each((i, el) => {
-      $(el).prop("checked", false).trigger("change");
+    dom("#pageExporter input[type=checkbox]:checked, #exporterIncludeAlert").each((i, el) => {
+      dom(el).prop("checked", false).trigger("change");
     });
   };
   const setQuickPicks = (list, alert) => {
     clearQuickPick();
     list.forEach((l) => {
-      $("#pageExporter input[value={0}]".filledWith(l)).prop("checked", true).trigger("change");
+      dom("#pageExporter input[value={0}]".filledWith(l)).prop("checked", true).trigger("change");
     });
     if (alert) {
-      $("#exporterIncludeAlertMin").val(alert).trigger("change");
-      $("#exporterIncludeAlert").prop("checked", true).trigger("change");
+      dom("#exporterIncludeAlertMin").val(alert).trigger("change");
+      dom("#exporterIncludeAlert").prop("checked", true).trigger("change");
     }
   };
   const attachHandlers = () => {
-    $("#pageExporter").on("change", "input[type=checkbox]", (ev) => {
-      const cb = $(ev.target);
+    dom("#pageExporter").on("change", "input[type=checkbox]", (ev) => {
+      const cb = dom(ev.target);
       putInStorageSyncAsync(`exporter_${cb.val()}`, cb.is(":checked"));
       updateTotalToExport();
     });
-    $("#exporterName, #exporterDateRange").on("change", saveValue);
+    dom("#exporterName, #exporterDateRange").on("change", saveValue);
 
-    $("#btnExportFile").click(() => {
+    dom("#btnExportFile").click(() => {
       makeEntries();
       sendTo("file");
     });
 
-    $("#btnExportGoogle").click(() => {
+    dom("#btnExportGoogle").click(() => {
       makeEntries();
       sendTo("google");
     });
 
-    $("#btnQuickPickClear").click(clearQuickPick);
-    $("#btnQuickPick1").click(() => {
+    dom("#btnQuickPickClear").click(clearQuickPick);
+    dom("#btnQuickPick1").click(() => {
       setQuickPicks(["Date_AllDay", "Hd_AllDay", "Feast_BeginningSunset"]);
     });
-    $("#btnQuickPick2").click(() => {
+    dom("#btnQuickPick2").click(() => {
       setQuickPicks(["Fast_Sunrise"], "B10");
     });
-    $("#btnQuickPick3").click(() => {
+    dom("#btnQuickPick3").click(() => {
       setQuickPicks(["Fast_Sunset"], "B0");
     });
-    $("#btnExportTest").click(() => {
+    dom("#btnExportTest").click(() => {
       makeEntries();
       sendTo("test");
     });
-    $("#cbExportTestCsv").click(() => {
+    dom("#cbExportTestCsv").click(() => {
       makeEntries(true);
       sendTo("test");
     });
-    $("#btnHideSample").click((ev) => {
-      $("#exporterTest").hide();
-      $(ev.target).hide();
+    dom("#btnHideSample").click((ev) => {
+      dom("#exporterTest").hide();
+      dom(ev.target).hide();
     });
-    $("#exporterIncludeAlert, #exporterIncludeAlertMin").on("change", refreshAlert);
+    dom("#exporterIncludeAlert, #exporterIncludeAlertMin").on("change", refreshAlert);
   };
   const recallSettings = () => {
-    $("#pageExporter input[type=checkbox]").each(async (i, el) => {
-      const cb = $(el);
+    dom("#pageExporter input[type=checkbox]").each(async (i, el) => {
+      const cb = dom(el);
       cb.prop("checked", await getFromStorageSyncAsync(`exporter_${cb.val()}`, false));
     });
-    $("#exporterName").val(common.exporter_exporterName);
-    const ddlRange = $("#exporterDateRange");
+    dom("#exporterName").val(common.exporter_exporterName);
+    const ddlRange = dom("#exporterDateRange");
     ddlRange.val(common.exporter_exporterDateRange);
     if (!ddlRange.val()) {
       ddlRange[0].selectedIndex = 0;
     }
-    $("#exporterIncludeAlertMin").val(common.exporter_alertMinutes);
+    dom("#exporterIncludeAlertMin").val(common.exporter_alertMinutes);
   };
   const refreshAlert = () => {
-    const ddl = $("#exporterIncludeAlertMin");
-    ddl.toggle($("#exporterIncludeAlert").is(":checked"));
+    const ddl = dom("#exporterIncludeAlertMin");
+    ddl.toggle(dom("#exporterIncludeAlert").is(":checked"));
     putInStorageSyncAsync(syncStorageKey.exporter_alertMinutes, ddl.val());
   };
 

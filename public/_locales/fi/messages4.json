@@ -276,6 +276,52 @@
         "message": "ltr",
         "description": "Do not translate. Either \"ltr\" or \"rtl\". For example, Persian and Hebrew would use \"rtl\""
     },
+    "fieldBYear": {
+        "message": "Badíʿ-vuosi"
+    },
+    "fieldBMonth": {
+        "message": "Badíʿ-kuukausi"
+    },
+    "fieldBDay": {
+        "message": "Badíʿ-päivä"
+    },
+    "fieldIconColor": {
+        "message": "Kuvakkeen tekstin väri"
+    },
+    "retryLocation": {
+        "message": "Yritä etsiä tämä sijainti uudelleen"
+    },
+    "printPage": {
+        "message": "Tulosta"
+    },
+    "detectLocation": {
+        "message": "Hae sijainti automaattisesti",
+        "description": "Tooltip and accessible name for the refresh button beside Location Information. It clears a typed location and detects the place from the browser."
+    },
+    "locationManual": {
+        "message": " (Käsin syötetty)",
+        "description": "Shown after the refresh icon when latitude and longitude were typed. The leading space is intentional."
+    },
+    "themeAuto": {
+        "message": "Automaattinen",
+        "description": "Popup theme: follow the system light or dark setting"
+    },
+    "themeButton": {
+        "message": "Teema: {0}",
+        "description": "Tooltip and accessible name for the theme button. {0} is Light, Dark, or Auto."
+    },
+    "themeDark": {
+        "message": "Tumma",
+        "description": "Popup theme"
+    },
+    "themeHeading": {
+        "message": "Teema",
+        "description": "Setup page heading for the light, dark, or auto theme"
+    },
+    "themeLight": {
+        "message": "Vaalea",
+        "description": "Popup theme"
+    },
     "timeFormat12": {
         "message": "{time} {ampm}",
         "description": "used when use24HourClock is set to false"

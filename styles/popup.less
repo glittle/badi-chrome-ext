@@ -336,18 +336,53 @@ body {
   }
 
   h3.setupPlace {
+    // Inline, so the note sits on the heading line after the refresh icon.
+    // The note does not break internally. If a long translation cannot fit,
+    // the whole note wraps onto the next line.
+    > span:first-child {
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+
     .btnRetry {
-      margin-top: 1px;
+      margin-top: 0;
       float: none;
+      vertical-align: middle;
+      background: transparent;
+      color: inherit;
+      appearance: none;
 
       .btnRetryImg {
-        background: url(ajax-loader-white-img.gif) no-repeat;
+        background: none;
+        vertical-align: middle;
+
+        svg {
+          display: block;
+          width: 16px;
+          height: 16px;
+        }
+      }
+
+      &.active .btnRetryImg {
+        background: none;
+
+        svg {
+          animation: btnRetrySpin 0.8s linear infinite;
+        }
       }
     }
 
-    .btnRetry.active {
-      .btnRetryImg {
-        background: url(ajax-loader-white.gif) no-repeat;
+    .locationManualNote {
+      display: none;
+      font-size: 0.78em;
+      font-weight: 450;
+      line-height: 1;
+      color: var(--text-muted);
+      white-space: nowrap;
+      vertical-align: middle;
+
+      &.is-on {
+        display: inline;
       }
     }
   }
@@ -379,6 +414,20 @@ body {
         border-color: red;
       }
     }
+  }
+
+  .themeChoices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15em 1.1em;
+    align-items: center;
+  }
+
+  .themeChoice {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    white-space: nowrap;
   }
 
   #setupLang {
@@ -927,6 +976,11 @@ body:not(.inTab) {
     max-height: 445px;
   }
 
+  // The Today page adds the language and theme row under the shared footer.
+  #pageDay {
+    max-height: 416px;
+  }
+
   #pageCustom .customPartsListDiv,
   #pageCustom .customBuilderDiv {
     max-height: 470px;
@@ -1130,7 +1184,8 @@ body:not(.inTab) .selectPages .buttons button.showing .tabName {
   color: var(--text-muted);
   position: absolute;
   right: 100px;
-  top: 0;
+  top: 50%;
+  transform: translateY(-50%);
 
   a {
     color: inherit;
@@ -1145,14 +1200,16 @@ body:not(.inTab) .selectPages .buttons button.showing .tabName {
   width: 26px;
   height: 22px;
   right: 20px;
-  top: 0;
+  top: 50%;
+  transform: translateY(-50%);
   display: none;
 }
 
 #tips {
   position: absolute;
   left: 2px;
-  top: 0;
+  top: 50%;
+  transform: translateY(-50%);
   font-size: 85%;
   color: var(--text-muted);
 
@@ -1181,6 +1238,9 @@ body:not(.inTab) .selectPages .buttons button.showing .tabName {
 .btnRetry {
   cursor: pointer;
   border: none;
+  background: transparent;
+  color: inherit;
+  appearance: none;
   float: left;
   margin-left: 5px;
   position: relative;
@@ -1197,17 +1257,26 @@ body:not(.inTab) .selectPages .buttons button.showing .tabName {
   }
 
   .btnRetryImg {
-    background: url(./ajax-loader-img.gif) no-repeat;
     width: 16px;
     height: 16px;
     display: inline-block;
     vertical-align: text-top;
+
+    svg {
+      display: block;
+      width: 16px;
+      height: 16px;
+    }
   }
 }
 
-.btnRetry.active {
-  .btnRetryImg {
-    background: url(./ajax-loader.gif) no-repeat;
+.btnRetry.active .btnRetryImg svg {
+  animation: btnRetrySpin 0.8s linear infinite;
+}
+
+@keyframes btnRetrySpin {
+  to {
+    transform: rotate(360deg);
   }
 }
 
@@ -1643,9 +1712,76 @@ button.today.notToday {
 
 .iconArea {
   margin: 3px 0 0 0;
-  text-align: center;
   position: relative;
   clear: both;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+
+  // .textLink adds a top margin that drops the version and suggestions
+  // below the calendar icon. Inside this row the flex alignment owns the centre.
+  a.textLink {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+
+  #linkWebStore {
+    display: flex;
+    line-height: 0;
+  }
+}
+
+// Today page only. Sits on the version line; hidden with the rest of that page.
+.popupPrefs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: 8px;
+}
+
+#todayLang {
+  // Wide enough for a typical "French / français", not the longest name.
+  // The closed control truncates; the open list still shows the full name.
+  width: 11em;
+  max-width: 11em;
+  height: 20px;
+  box-sizing: border-box;
+  font-size: 85%;
+  padding: 0 2px;
+  text-overflow: ellipsis;
+}
+
+#btnTheme {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  flex: 0 0 22px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover {
+    color: var(--text);
+    background: var(--surface-muted);
+  }
+
+  svg {
+    width: 16px;
+    height: 16px;
+    display: none;
+  }
+
+  &[data-mode="light"] .themeIcon-light,
+  &[data-mode="dark"] .themeIcon-dark,
+  &[data-mode="auto"] .themeIcon-auto {
+    display: block;
+  }
 }
 
 #googlePlus img {
@@ -1874,11 +2010,90 @@ body[data-pageid="pageSetup"] {
     size: portrait;
   }
 
+  // The screen layout scrolls #pageEvents inside a fixed height. Print the
+  // whole list, in light colours, without that box or the chrome around it.
+  // These selectors match the dark-theme rules so they win while printing.
+  :root,
+  :root[data-theme="dark"],
+  :root[data-theme="auto"],
+  :root:not([data-theme]) {
+    color-scheme: light !important;
+    --bg: #ffffff !important;
+    --surface: #ffffff !important;
+    --surface-muted: #f6f3ee !important;
+    --text: #1c1917 !important;
+    --text-muted: #44403c !important;
+    --heading: #2f6b32 !important;
+    --border: #d6d3d1 !important;
+    --border-strong: #a8a29e !important;
+    --link: #1e3a8a !important;
+    --holy: #92400e !important;
+    --month-name: #4b0a66 !important;
+    --accent: #2f6f3a !important;
+    --accent-text: #ffffff !important;
+  }
+
+  #specialListsTable,
+  #specialListsTable th,
+  #specialListsTable td,
+  #specialListsTable.HolyDays tbody tr.H,
+  #specialListsTable.HolyDays tbody tr.H td {
+    background-color: #fff !important;
+    color: #1c1917 !important;
+  }
+
+  #specialListsTable.HolyDays tbody tr.H,
+  #specialListsTable.HolyDays tbody tr.H td {
+    background-color: #f6f3ee !important;
+  }
+
+  #specialListsTable a,
+  #specialListsTable .hdName {
+    color: #1e3a8a !important;
+  }
+
+  html,
+  body,
+  #mainBody,
+  .mainMiddle,
+  .mainTop,
+  .mainBottom,
+  #pageEvents,
+  #specialLists,
+  #pageFast,
+  #fastList,
+  #pageLists,
+  #show {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    background: #fff !important;
+    color: #1c1917 !important;
+  }
+
+  #mainBody {
+    width: auto !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+
   #yearSelector,
   .selectPages,
   .iconArea,
-  .NoPrint {
+  .popupPrefs,
+  .NoPrint,
+  #initialCover,
+  #showUpcoming,
+  .monthNav,
+  .JumpDays,
+  #btnOpen,
+  #btnPrint {
     display: none !important;
+  }
+
+  #specialLists {
+    white-space: normal;
   }
 
   #pageEvents,
@@ -1936,10 +2151,9 @@ body[data-pageid="pageSetup"] {
     }
   }
 
-  body.Chrome {
-    * {
-      print-color-adjust: exact;
-    }
+  * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
 }
 
@@ -2003,10 +2217,6 @@ body.inTab {
 }
 
 body.Firefox {
-  #btnPageReminders {
-    display: none;
-  }
-
   #samples button {
     width: 16px;
     padding: 0;

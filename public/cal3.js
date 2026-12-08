@@ -1,7 +1,7 @@
 const Cal3 = () => {
   let _yearShown = null;
   const _specialDays = {};
-  const _page = $("#pageCal3");
+  const _page = dom("#pageCal3");
   const _calendarDiv = _page.find(".calendar");
   let _timeoutTime = null;
   let _currentZoom = null;
@@ -13,7 +13,7 @@ const Cal3 = () => {
 
   function attachHandlers() {
     _calendarDiv.on("click", ".dayCell", (ev) => {
-      const cell = $(ev.target).closest(".dayCell");
+      const cell = dom(ev.target).closest(".dayCell");
       const gDate = cell.data("gdate");
 
       const target = new Date(gDate);
@@ -54,38 +54,15 @@ const Cal3 = () => {
     _page.find("#btnCal3M").click(() => {
       zoomTo("M");
     });
-    $(document).on("click", "body[data-pageid=pageCal3] .btnChangeMonth", changeMonth);
+    dom(document).on("click", "body[data-pageid=pageCal3] .btnChangeMonth", changeMonth);
   }
 
   function changeMonth(ev) {
-    const delta = +$(ev.target).closest("button").data("delta") || 0;
-    let currentYear = _di.bYear;
-    if (currentYear < 1) return;
-    if (currentYear > 1000) return;
+    const delta = +dom(ev.target).closest("button").data("delta") || 0;
+    const next = stepBadiMonth(_di.bYear, _di.bMonth, delta);
+    if (next.year === _di.bYear && next.month === _di.bMonth) return;
 
-    let currentMonth = _di.bMonth;
-    if (currentMonth === 0) {
-      // ayyam-i-ha
-      if (delta < 0) {
-        // moving back in time
-        currentMonth = 19;
-      } else {
-        currentMonth = 18;
-      }
-    }
-
-    currentMonth += delta;
-
-    if (currentMonth < 1) {
-      currentMonth = 19;
-      currentYear--;
-    } else if (currentMonth > 19) {
-      currentMonth = 1;
-      currentYear++;
-    }
-
-    //    try {
-    const gDate = _holyDaysEngine.getGDate(currentYear, currentMonth, _di.bDay, true);
+    const gDate = _holyDaysEngine.getGDate(next.year, next.month, _di.bDay, true);
 
     setFocusTime(gDate);
     refreshDateInfo();
@@ -106,7 +83,7 @@ const Cal3 = () => {
     const leftOffset = 11;
     const topOffset = 14;
 
-    const monthShells = $(".monthShell");
+    const monthShells = dom(".monthShell");
 
     switch (level) {
       case "Y":
@@ -124,7 +101,7 @@ const Cal3 = () => {
 
         monthShells.each((i, el) => {
           const monthNum = +el.id.replace("monthCell", "");
-          $(el).css({
+          dom(el).css({
             left: `${leftOffset + getCol(monthNum) * 123}px`,
             top: `${topOffset + getRow(monthNum) * 99}px`,
             opacity: 1,
@@ -138,7 +115,7 @@ const Cal3 = () => {
       case "M": {
         const currentMonth = _di.bMonth;
         monthShells.hide();
-        $(`#monthCell${currentMonth}`).show();
+        dom(`#monthCell${currentMonth}`).show();
 
         // zoom shell to full size
         monthShells.removeClass("sizeY");
@@ -315,11 +292,11 @@ const Cal3 = () => {
     //    let top;
     //    if (_inTab) {
     //      top = monthTop + _calendarDiv.position().top;
-    //      $("html, body").stop().animate({
+    //      dom("html, body").stop().animate({
     //        scrollTop: top + "px"
     //      }, {
     //        always: function () {
-    //          $("html, body").stop().scrollTop(top);
+    //          dom("html, body").stop().scrollTop(top);
     //        }
     //      });
     //    } else {
@@ -337,7 +314,7 @@ const Cal3 = () => {
   function buildMonth(bYear, bMonth) {
     const focusMonth = bMonth;
 
-    const dayCellTemplate = $("#cal3dayCell").html();
+    const dayCellTemplate = dom("#cal3dayCell").html();
 
     const dayCells = [];
     let day1Di;

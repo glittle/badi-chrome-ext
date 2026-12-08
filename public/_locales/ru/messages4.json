@@ -276,6 +276,52 @@
         "message": "ltr",
         "description": "Do not translate. Either \"ltr\" or \"rtl\". For example, Persian and Hebrew would use \"rtl\""
     },
+    "fieldBYear": {
+        "message": "Год Бади'"
+    },
+    "fieldBMonth": {
+        "message": "Месяц Бади'"
+    },
+    "fieldBDay": {
+        "message": "День Бади'"
+    },
+    "fieldIconColor": {
+        "message": "Цвет текста значка"
+    },
+    "retryLocation": {
+        "message": "Повторить поиск этого местоположения"
+    },
+    "printPage": {
+        "message": "Печать"
+    },
+    "detectLocation": {
+        "message": "Определить местоположение автоматически",
+        "description": "Tooltip and accessible name for the refresh button beside Location Information. It clears a typed location and detects the place from the browser."
+    },
+    "locationManual": {
+        "message": " (Введено вручную)",
+        "description": "Shown after the refresh icon when latitude and longitude were typed. The leading space is intentional."
+    },
+    "themeAuto": {
+        "message": "Авто",
+        "description": "Popup theme: follow the system light or dark setting"
+    },
+    "themeButton": {
+        "message": "Тема: {0}",
+        "description": "Tooltip and accessible name for the theme button. {0} is Light, Dark, or Auto."
+    },
+    "themeDark": {
+        "message": "Тёмная",
+        "description": "Popup theme"
+    },
+    "themeHeading": {
+        "message": "Тема",
+        "description": "Setup page heading for the light, dark, or auto theme"
+    },
+    "themeLight": {
+        "message": "Светлая",
+        "description": "Popup theme"
+    },
     "timeFormat12": {
         "message": "{time} {ampm}",
         "description": "used when use24HourClock is set to false"

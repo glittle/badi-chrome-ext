@@ -294,6 +294,34 @@
         "message": "ltr",
         "description": "Do not translate. Either \"ltr\" or \"rtl\". For example, Persian and Hebrew would use \"rtl\""
     },
+    "detectLocation": {
+        "message": "Detect location automatically",
+        "description": "Tooltip and accessible name for the refresh button beside Location Information. It clears a typed location and detects the place from the browser."
+    },
+    "locationManual": {
+        "message": " (Manually entered)",
+        "description": "Shown after the refresh icon when latitude and longitude were typed. The leading space is intentional."
+    },
+    "themeAuto": {
+        "message": "Auto",
+        "description": "Popup theme: follow the system light or dark setting"
+    },
+    "themeButton": {
+        "message": "Theme: {0}",
+        "description": "Tooltip and accessible name for the theme button. {0} is Light, Dark, or Auto."
+    },
+    "themeDark": {
+        "message": "Dark",
+        "description": "Popup theme"
+    },
+    "themeHeading": {
+        "message": "Theme",
+        "description": "Setup page heading for the light, dark, or auto theme"
+    },
+    "themeLight": {
+        "message": "Light",
+        "description": "Popup theme"
+    },
     "timeFormat12": {
         "message": "{time} {ampm}",
         "description": "used when use24HourClock is set to false"

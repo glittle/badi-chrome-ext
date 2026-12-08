@@ -14,8 +14,8 @@ const CalWheel = () => {
     //var x = '43.5px';
     //var y = '335px';
 
-    const showPointer = $("#cbShowPointer").prop("checked");
-    $("#pointerToday").toggle(showPointer);
+    const showPointer = dom("#cbShowPointer").prop("checked");
+    dom("#pointerToday").toggle(showPointer);
 
     const sameYear = newDi.bYear === _yearShown;
 
@@ -26,17 +26,17 @@ const CalWheel = () => {
     const di = newDi;
     _yearShown = newDi.bYear;
 
-    const wheel = $("#wheel");
+    const wheel = dom("#wheel");
 
     if (!sameYear) {
-      $("#wheelYear").html(getMessage("yearWithEra", di));
+      dom("#wheelYear").html(getMessage("yearWithEra", di));
 
       wheel.find(".slice").remove();
 
-      const template = $("#templateSlice")[0].outerHTML;
+      const template = dom("#templateSlice")[0].outerHTML;
 
       for (let i = 0; i < 19; i++) {
-        const slice = $(template);
+        const slice = dom(template);
         const bm = i + 1;
         const angle = i * angle1;
         const css = {
@@ -76,7 +76,7 @@ const CalWheel = () => {
 
     let offsetAngle = 0;
     if (showPointer) {
-      $("#wheelDay").html(forSvg("{bDay} {^bMonthNamePri}".filledWith(di)));
+      dom("#wheelDay").html(forSvg("{bDay} {^bMonthNamePri}".filledWith(di)));
 
       let dayOfYear = (di.bMonth - 1) * 19 + di.bDay - 1;
       if (di.bMonth === 0) {
@@ -93,12 +93,12 @@ const CalWheel = () => {
 
       offsetAngle = 90 - 360 * pctOfYear + magicAdjustment * angle1;
 
-      let s = $("style#specialStyle");
+      let s = dom("style#specialStyle");
       if (s.length === 0) {
         const style = document.createElement("style");
         style.id = "specialStyle";
-        $("head").append(style);
-        s = $("style#specialStyle");
+        dom("head").append(style);
+        s = dom("style#specialStyle");
       }
 
       if (_lastAngle === null) {
@@ -148,8 +148,8 @@ const CalWheel = () => {
     const speed2 = speed || 100;
     const gDate = _holyDaysEngine.getGDate(+year2, 1, 1, true);
 
-    $("#cbShowPointer").prop("checked", true);
-    $("#askShowPointer").hide();
+    dom("#cbShowPointer").prop("checked", true);
+    dom("#askShowPointer").hide();
 
     const show = () => {
       const di = getDateInfo(gDate);

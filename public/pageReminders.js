@@ -12,7 +12,7 @@
   const BEFORE = -1;
   const AFTER = 1;
 
-  const _page = $("#pageReminders");
+  const _page = dom("#pageReminders");
   let _currentEditId = 0;
 
   function editReminderDefnition(id) {
@@ -142,9 +142,9 @@
 
     _page
       .find('#reminder_trigger, .reminderEditInputs *[id^="reminder_"]:input, .reminderEditInputs *[class*="reminder_"]:input')
-      .filter((i, el) => $(el).parent().is(":visible"))
+      .filter((i, el) => dom(el).parent().is(":visible"))
       .each((i, el) => {
-        const input = $(el);
+        const input = dom(el);
         let name = "";
         if (el.id.startsWith("reminder_")) {
           name = el.id;
@@ -213,13 +213,13 @@
     // turn everything off
     _page.find(".reminderModel, .reminderEditInputs, .reminderAction, .reminderCalcType").hide();
     _page.find(".reminderModel :input").each((i, input) => {
-      $(input).prop("disabled", true);
+      dom(input).prop("disabled", true);
     });
     _page
       .find(".reminderAction")
       .find(":input")
       .each((i, input) => {
-        $(input).prop("disabled", true);
+        dom(input).prop("disabled", true);
       });
 
     // find what model to show
@@ -238,32 +238,32 @@
         .show()
         .find(":input")
         .each((i, input) => {
-          $(input).prop("disabled", false);
+          dom(input).prop("disabled", false);
         });
 
       // deal with Action area
-      const action = $("#reminder_action").val();
+      const action = dom("#reminder_action").val();
       _page
         .find("#reminderAction_{0}".filledWith(action))
         .show()
         .find(":input")
         .each((i, input) => {
-          $(input).prop("disabled", false);
+          dom(input).prop("disabled", false);
         });
       switch (action) {
         case "ifttt": {
-          const id = $(".reminder_iftttKey");
+          const id = dom(".reminder_iftttKey");
           if (!id.val()) {
             id.val(common.iftttKey);
           }
-          const eventName = $(".reminder_iftttEvent");
+          const eventName = dom(".reminder_iftttEvent");
           if (!eventName.val()) {
             eventName.val(_page.find("#reminder_trigger").val());
           }
           break;
         }
         case "zapier": {
-          const url = $(".reminder_zapierWebhook");
+          const url = dom(".reminder_zapierWebhook");
           if (!url.val()) {
             url.val(common.zapierWebhook);
           }
@@ -502,7 +502,7 @@
     });
 
     _page.find("#reminder_action").on("change", () => {
-      requestReminderHostPermission($("#reminder_action").val());
+      requestReminderHostPermission(dom("#reminder_action").val());
       updateEditArea();
     });
 
@@ -512,10 +512,10 @@
 
     _page
       .on("click", ".reminders button", (ev) => {
-        editReminderDefnition(+$(ev.target).data("id"));
+        editReminderDefnition(+dom(ev.target).data("id"));
       })
       .on("click", ".alarms button", (ev) => {
-        editReminderDefnition(+$(ev.target).data("id"));
+        editReminderDefnition(+dom(ev.target).data("id"));
       })
       .on("click", "#makeSamples", (ev) => {
         // debugger;
@@ -525,24 +525,24 @@
       //   _reminderModulePort.postMessage({ code: "refreshAlarms" });
       // })
       .on("mouseover", ".alarmInfo, .reminderInfo", (ev) => {
-        $(".reminderInfo, .alarmInfo").removeClass("tempHover");
-        const id = $(ev.target).closest(".alarmInfo, .reminderInfo")[0].id;
+        dom(".reminderInfo, .alarmInfo").removeClass("tempHover");
+        const id = dom(ev.target).closest(".alarmInfo, .reminderInfo")[0].id;
         const num = id.split("_")[1];
-        const matched = $("#a_{0},#r_{0}".filledWith(num));
+        const matched = dom("#a_{0},#r_{0}".filledWith(num));
         if (matched.length > 1) {
           matched.addClass("tempHover");
         }
       })
       .on("click", "#btnReminderSave", () => {
-        requestReminderHostPermission($("#reminder_action").val());
+        requestReminderHostPermission(dom("#reminder_action").val());
         save(saveMode.save);
       })
       .on("click", "#btnReminderSaveNew", () => {
-        requestReminderHostPermission($("#reminder_action").val());
+        requestReminderHostPermission(dom("#reminder_action").val());
         save(saveMode.saveNew);
       })
       .on("click", "#btnReminderTest", () => {
-        requestReminderHostPermission($("#reminder_action").val()).finally(() => save(saveMode.test));
+        requestReminderHostPermission(dom("#reminder_action").val()).finally(() => save(saveMode.test));
       })
       .on("click", "#btnReminderCancel", () => {
         resetInputs();
@@ -571,7 +571,7 @@
 
   function resetInputs() {
     _page.find("*:input").each((i, el) => {
-      const input = $(el);
+      const input = dom(el);
       const defaultValue = input.data("default");
       if (typeof defaultValue !== "undefined") {
         input.val(defaultValue);
@@ -638,7 +638,7 @@
           '<option data-lang="{lang}" selected="{default}">{name}</option>'.filledWith({ name: voice.name, lang: voice.lang, default: voice.default })
         );
       });
-      const ddl = $("#speakVoice");
+      const ddl = dom("#speakVoice");
       ddl.html(options.join(""));
     });
 

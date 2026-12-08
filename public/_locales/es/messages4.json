@@ -177,6 +177,52 @@
         "message": "Suspender trabajo",
         "description": "heading in Events listing"
     },
+    "fieldBYear": {
+        "message": "Año Badíʿ"
+    },
+    "fieldBMonth": {
+        "message": "Mes Badíʿ"
+    },
+    "fieldBDay": {
+        "message": "Día Badíʿ"
+    },
+    "fieldIconColor": {
+        "message": "Color del texto del icono"
+    },
+    "retryLocation": {
+        "message": "Intentar de nuevo encontrar esta ubicación"
+    },
+    "printPage": {
+        "message": "Imprimir"
+    },
+    "detectLocation": {
+        "message": "Detectar la ubicación automáticamente",
+        "description": "Tooltip and accessible name for the refresh button beside Location Information. It clears a typed location and detects the place from the browser."
+    },
+    "locationManual": {
+        "message": " (Introducido manualmente)",
+        "description": "Shown after the refresh icon when latitude and longitude were typed. The leading space is intentional."
+    },
+    "themeAuto": {
+        "message": "Automático",
+        "description": "Popup theme: follow the system light or dark setting"
+    },
+    "themeButton": {
+        "message": "Tema: {0}",
+        "description": "Tooltip and accessible name for the theme button. {0} is Light, Dark, or Auto."
+    },
+    "themeDark": {
+        "message": "Oscuro",
+        "description": "Popup theme"
+    },
+    "themeHeading": {
+        "message": "Tema",
+        "description": "Setup page heading for the light, dark, or auto theme"
+    },
+    "themeLight": {
+        "message": "Claro",
+        "description": "Popup theme"
+    },
     "timeFormat12": {
         "message": "{time} {ampm}",
         "description": "used when use24HourClock is set to false"

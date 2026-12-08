@@ -1,5 +1,5 @@
 ﻿const PagePlannerAsync = async () => {
-  const _page = $("#pagePlanner");
+  const _page = dom("#pagePlanner");
   let _startGDate = null;
   let _endGDate = null;
   let _planRepeatUnits = null;
@@ -11,11 +11,11 @@
     if (_inPlanWhatChangeHandler) {
       return;
     }
-    _planRepeatNum = +$("#planRepeatNum").val();
-    _planRepeatUnits = $("#planRepeatUnits").val();
-    _plannerShowWhat = $("#plannerShowWhat").val();
+    _planRepeatNum = +dom("#planRepeatNum").val();
+    _planRepeatUnits = dom("#planRepeatUnits").val();
+    _plannerShowWhat = dom("#plannerShowWhat").val();
 
-    const planFromWhen = $("#planFromWhen").val();
+    const planFromWhen = dom("#planFromWhen").val();
     const now = new Date();
     switch (planFromWhen) {
       case "by0":
@@ -30,8 +30,8 @@
         break;
     }
 
-    const planUntilNum = +$("#planUntilNum").val();
-    const planUntilUnits = $("#planUntilUnits").val();
+    const planUntilNum = +dom("#planUntilNum").val();
+    const planUntilUnits = dom("#planUntilUnits").val();
     _endGDate = new Date(_startGDate.getTime());
     switch (planUntilUnits) {
       case "y":
@@ -42,7 +42,7 @@
         break;
     }
 
-    const planWhat = $("#planWhat").val();
+    const planWhat = dom("#planWhat").val();
     switch (planWhat) {
       case "event1":
       case "event2":
@@ -54,21 +54,21 @@
   }
 
   function saveInputs() {
-    putInStorageSyncAsync(syncStorageKey.planWhat, $("#planWhat").val());
-    $(".plannerInputs select").each((i, el) => {
-      putInStorageLocalAsync(`planner_${el.id}`, $(el).val());
+    putInStorageSyncAsync(syncStorageKey.planWhat, dom("#planWhat").val());
+    dom(".plannerInputs select").each((i, el) => {
+      putInStorageLocalAsync(`planner_${el.id}`, dom(el).val());
     });
   }
 
   async function recallInputsAsync() {
-    $("#planWhat")
+    dom("#planWhat")
       .val(await getFromStorageSyncAsync(syncStorageKey.planWhat))
       .trigger("adjust");
 
-    $(".plannerInputs select").each(async (i, el) => {
+    dom(".plannerInputs select").each(async (i, el) => {
       const value = await getFromStorageLocalAsync(`planner_${el.id}`);
       if (typeof value !== "undefined") {
-        const ddl = $(el);
+        const ddl = dom(el);
         ddl.val(value);
       }
       if (el.selectedIndex === -1) {
@@ -86,7 +86,7 @@
   }
 
   function planEvent1(selectMode) {
-    const plannerWhatEvent = $("#plannerWhatEvents").val() || "";
+    const plannerWhatEvent = dom("#plannerWhatEvents").val() || "";
 
     const startBDate = _holyDaysEngine.getBDate(_startGDate);
     const endBDate = _holyDaysEngine.getBDate(_endGDate);
@@ -145,8 +145,8 @@
 
     switch (_plannerShowWhat) {
       case "both": {
-        const frag1 = $('#plannerShowWhat option[value="{0}"]'.filledWith("frag1")).text();
-        const frag2 = $('#plannerShowWhat option[value="{0}"]'.filledWith("frag2")).text();
+        const frag1 = dom('#plannerShowWhat option[value="{0}"]'.filledWith("frag1")).text();
+        const frag2 = dom('#plannerShowWhat option[value="{0}"]'.filledWith("frag2")).text();
 
         th1.push("<th class=plannerThTitle colspan=2>{0}</th>".filledWith(frag1));
         th2.push('<th title="{1}">{0}</th>'.filledWith("Date", frag1));
@@ -158,7 +158,7 @@
         break;
       }
       default: {
-        const fragSingle = $('#plannerShowWhat option[value="{0}"]'.filledWith(_plannerShowWhat)).text();
+        const fragSingle = dom('#plannerShowWhat option[value="{0}"]'.filledWith(_plannerShowWhat)).text();
         th1.push("<th class=plannerThTitle colspan=2>{0}</th>".filledWith(fragSingle));
         th2.push('<th title="{1}">{0}</th>'.filledWith("Date", fragSingle));
         th2.push('<th title="{1}">{0}</th>'.filledWith("Weekday", fragSingle));
@@ -169,8 +169,8 @@
     th1.push("<th rowspan=2>{0}</th>".filledWith(locationHeader));
     th2.push('<th style="display:none" title="{0}"></th>'.filledWith(locationHeader));
 
-    $("#plannerResultsHead").html([`<tr>${th1.join("")}</tr>`, `<tr class=plannerHeaders>${th2.join("")}</tr>`].join(""));
-    $("#plannerResultsBody").html(results.join(""));
+    dom("#plannerResultsHead").html([`<tr>${th1.join("")}</tr>`, `<tr class=plannerHeaders>${th2.join("")}</tr>`].join(""));
+    dom("#plannerResultsBody").html(results.join(""));
   }
 
   function fillInputs() {
@@ -190,28 +190,30 @@
           break;
       }
     });
-    $("#planWhatHdGroup").html("<option value={v}>{t}</option>".filledWithEach(hdOptions));
-    $("#planWhatFeastGroup").html("<option value={v}>{t}</option>".filledWithEach(fOptions));
+    dom("#planWhatHdGroup").html("<option value={v}>{t}</option>".filledWithEach(hdOptions));
+    dom("#planWhatFeastGroup").html("<option value={v}>{t}</option>".filledWithEach(fOptions));
 
-    $("#planUntilNum").html('<option value="{0}">{0}</option>'.filledWithEach($.map($(Array(19)), (val, i) => 1 + i)));
+    dom("#planUntilNum").html(
+      '<option value="{0}">{0}</option>'.filledWithEach(Array.from({ length: 19 }, (_, i) => 1 + i))
+    );
   }
 
   async function startupAsync() {
     fillInputs();
     // some defaults
-    $("#planUntilNum").val(5);
+    dom("#planUntilNum").val(5);
 
     attachHandlers();
     await recallInputsAsync();
 
-    $("#planWhat").trigger("adjust");
+    dom("#planWhat").trigger("adjust");
     generate();
   }
 
   async function resetPageForLanguageChangeAsync() {
     fillInputs();
     await recallInputsAsync();
-    $("#planWhat").trigger("adjust");
+    dom("#planWhat").trigger("adjust");
     generate();
   }
 
@@ -224,20 +226,20 @@
       line = [];
     };
 
-    $("#plannerResultsHead .plannerHeaders th").each((i, el) => {
-      const th = $(el);
+    dom("#plannerResultsHead .plannerHeaders th").each((i, el) => {
+      const th = dom(el);
       const title = th.attr("title") || null;
       const text = th.text();
       line.push(quotedForCsv([title, text].join(" ")));
     });
     addLine();
 
-    $("#plannerResultsBody tr").each((i, tr) => {
-      $(tr)
+    dom("#plannerResultsBody tr").each((i, tr) => {
+      dom(tr)
         .find("td")
         .each((j, td) => {
-          const td$ = $(td);
-          const text = td$.data("csv") || td$.text();
+          const td$ = dom(td);
+          const text = tddom.data("csv") || tddom.text();
           line.push(quotedForCsv(text));
         });
       addLine();
@@ -268,7 +270,7 @@
   }
 
   function quotedForCsv(s) {
-    const s2 = $.trim(s);
+    const s2 = dom.trim(s);
     if (s2.search('"') !== -1 || s2.search(",") !== -1) {
       return `"${s2.replace(/"/g, '""')}"`;
     }
@@ -276,21 +278,21 @@
   }
 
   function attachHandlers() {
-    $("#btnPlanGenerate").click(generate);
-    $("#btnPlannerExportCsv").click(exportCsv);
-    $("#planWhat").on("change adjust", (ev) => {
+    dom("#btnPlanGenerate").click(generate);
+    dom("#btnPlannerExportCsv").click(exportCsv);
+    dom("#planWhat").on("change adjust", (ev) => {
       _inPlanWhatChangeHandler = ev.type === "adjust";
-      const ddl = $("#plannerWhatEvents");
-      switch ($(ev.target).val()) {
+      const ddl = dom("#plannerWhatEvents");
+      switch (dom(ev.target).val()) {
         case "event1":
           ddl[0].size = 1;
           ddl.prop("multiple", false);
-          $(".plannerWhatHelpers").hide();
+          dom(".plannerWhatHelpers").hide();
           break;
         case "event2":
           ddl[0].size = 15;
           ddl.prop("multiple", true);
-          $(".plannerWhatHelpers").show();
+          dom(".plannerWhatHelpers").show();
           break;
       }
 
@@ -298,9 +300,9 @@
       _inPlanWhatChangeHandler = false;
     });
 
-    $(".plannerWhatHelpers button").click((ev) => {
+    dom(".plannerWhatHelpers button").click((ev) => {
       const btnId = ev.target.id;
-      $("#plannerWhatEvents option").each((i, opt) => {
+      dom("#plannerWhatEvents option").each((i, opt) => {
         switch (btnId) {
           case "btnPlannerHelperHD1":
             opt.selected = i < 9;
@@ -326,7 +328,7 @@
         generate();
       }, 0);
     });
-    $(".plannerInputs select").change(() => {
+    dom(".plannerInputs select").change(() => {
       generate();
     });
   }
