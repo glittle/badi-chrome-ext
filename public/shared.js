@@ -738,9 +738,43 @@ function getDateInfo(targetTime, onlyStamp) {
   //  getUpcoming(di);
   //}
 
-  _knownDateInfos[targetTimeLocal] = di;
+  // Don't remember a result from before the coordinates were usable.
+  // The next call, once the location is ready, fills in the real sunset.
+  const coordsReady = !!(common.locationKnown && Number.isFinite(+common.locationLat) && Number.isFinite(+common.locationLong));
+  const sunsetReady = !!(frag2SunTimes.sunset && typeof frag2SunTimes.sunset.getTime === "function" && !Number.isNaN(frag2SunTimes.sunset.getTime()));
+  if (coordsReady && sunsetReady) {
+    _knownDateInfos[targetTimeLocal] = di;
+  }
 
   return di;
+}
+
+// Month 0 is Ayyám-i-Há, between month 18 (Mulk) and month 19 (`Alá').
+// Next from 18 stops on 0, then 19. Previous from 19 stops on 0, then 18.
+function stepBadiMonth(year, month, delta) {
+  let y = year;
+  let m = month;
+  if (y < 1 || y > 1000 || !delta) {
+    return { year: y, month: m };
+  }
+  const dir = delta < 0 ? -1 : 1;
+  const steps = Math.min(Math.abs(delta), 40);
+  for (let i = 0; i < steps; i++) {
+    if (dir > 0) {
+      if (m === 18) m = 0;
+      else if (m === 0) m = 19;
+      else if (m === 19) {
+        m = 1;
+        y += 1;
+      } else m += 1;
+    } else if (m === 19) m = 0;
+    else if (m === 0) m = 18;
+    else if (m === 1) {
+      m = 19;
+      y -= 1;
+    } else m -= 1;
+  }
+  return { year: y, month: m };
 }
 
 function getElementNum(num) {
@@ -896,6 +930,9 @@ function determineDaysAway(di, moment1, moment2, sameDay) {
 }
 
 function getTimeDisplay(d, use24) {
+  if (!d || typeof d.getTime !== "function" || Number.isNaN(d.getTime())) {
+    return "";
+  }
   const hoursType = use24HourClock || use24 === 24 ? 24 : 0;
   const show24Hour = hoursType === 24;
   const hours24 = d.getHours();

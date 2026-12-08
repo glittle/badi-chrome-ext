@@ -2010,12 +2010,90 @@ body[data-pageid="pageSetup"] {
     size: portrait;
   }
 
+  // The screen layout scrolls #pageEvents inside a fixed height. Print the
+  // whole list, in light colours, without that box or the chrome around it.
+  // These selectors match the dark-theme rules so they win while printing.
+  :root,
+  :root[data-theme="dark"],
+  :root[data-theme="auto"],
+  :root:not([data-theme]) {
+    color-scheme: light !important;
+    --bg: #ffffff !important;
+    --surface: #ffffff !important;
+    --surface-muted: #f6f3ee !important;
+    --text: #1c1917 !important;
+    --text-muted: #44403c !important;
+    --heading: #2f6b32 !important;
+    --border: #d6d3d1 !important;
+    --border-strong: #a8a29e !important;
+    --link: #1e3a8a !important;
+    --holy: #92400e !important;
+    --month-name: #4b0a66 !important;
+    --accent: #2f6f3a !important;
+    --accent-text: #ffffff !important;
+  }
+
+  #specialListsTable,
+  #specialListsTable th,
+  #specialListsTable td,
+  #specialListsTable.HolyDays tbody tr.H,
+  #specialListsTable.HolyDays tbody tr.H td {
+    background-color: #fff !important;
+    color: #1c1917 !important;
+  }
+
+  #specialListsTable.HolyDays tbody tr.H,
+  #specialListsTable.HolyDays tbody tr.H td {
+    background-color: #f6f3ee !important;
+  }
+
+  #specialListsTable a,
+  #specialListsTable .hdName {
+    color: #1e3a8a !important;
+  }
+
+  html,
+  body,
+  #mainBody,
+  .mainMiddle,
+  .mainTop,
+  .mainBottom,
+  #pageEvents,
+  #specialLists,
+  #pageFast,
+  #fastList,
+  #pageLists,
+  #show {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    background: #fff !important;
+    color: #1c1917 !important;
+  }
+
+  #mainBody {
+    width: auto !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+
   #yearSelector,
   .selectPages,
   .iconArea,
   .popupPrefs,
-  .NoPrint {
+  .NoPrint,
+  #initialCover,
+  #showUpcoming,
+  .monthNav,
+  .JumpDays,
+  #btnOpen,
+  #btnPrint {
     display: none !important;
+  }
+
+  #specialLists {
+    white-space: normal;
   }
 
   #pageEvents,
@@ -2073,10 +2151,9 @@ body[data-pageid="pageSetup"] {
     }
   }
 
-  body.Chrome {
-    * {
-      print-color-adjust: exact;
-    }
+  * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
 }
 

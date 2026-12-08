@@ -53,33 +53,10 @@ const Cal2 = () => {
 
   function changeMonth(ev) {
     const delta = +dom(ev.target).closest("button").data("delta") || 0;
-    let currentYear = _di.bYear;
-    if (currentYear < 1) return;
-    if (currentYear > 1000) return;
+    const next = stepBadiMonth(_di.bYear, _di.bMonth, delta);
+    if (next.year === _di.bYear && next.month === _di.bMonth) return;
 
-    let currentMonth = _di.bMonth;
-    if (currentMonth === 0) {
-      // ayyam-i-ha
-      if (delta < 0) {
-        // moving back in time
-        currentMonth = 19;
-      } else {
-        currentMonth = 18;
-      }
-    }
-
-    currentMonth += delta;
-
-    if (currentMonth < 1) {
-      currentMonth = 19;
-      currentYear--;
-    } else if (currentMonth > 19) {
-      currentMonth = 1;
-      currentYear++;
-    }
-
-    //    try {
-    const gDate = _holyDaysEngine.getGDate(currentYear, currentMonth, _di.bDay, true);
+    const gDate = _holyDaysEngine.getGDate(next.year, next.month, _di.bDay, true);
 
     setFocusTime(gDate);
     refreshDateInfo();
