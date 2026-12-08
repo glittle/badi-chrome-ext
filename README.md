@@ -28,7 +28,7 @@ Stylesheets are compiled from the Less files in `styles/` during dev, build, and
 
 Firefox release builds keep extension service workers locked off (Nightly only), so the Firefox manifest uses `background.scripts` with the same files the Chrome service worker loads. Publishing to Firefox is deferred. `npm run zip:firefox` writes `.output/badi-calendar-<version>-firefox.zip` and, because WXT builds a sources archive for Firefox, `.output/badi-calendar-<version>-sources.zip`. Nothing is uploaded to addons.mozilla.org.
 
-The Firefox manifest sets `browser_specific_settings.gecko.id` to `badi-calendar@glittle.org` (strict minimum 121). No older manifest in this repository contains a gecko id, and the public addons.mozilla.org download for the `wondrous-calendar` listing did not return an xpi, so this id is the unsigned testing id already in the WXT config. It is not confirmed as the id previously used on addons.mozilla.org. Chrome and Edge do not get a gecko id, so existing installs keep their extension id, permissions, `_locales`, and storage keys. The shared scripts treat Firefox as Firefox (store links and the `body.Firefox` rules) and treat Chrome and Edge as Chrome.
+The Firefox manifest sets `browser_specific_settings.gecko.id` to `glen.little.ffBadi@gmail.com` (strict minimum 121), the id of the existing addons.mozilla.org listing `wondrous-calendar`. Chrome and Edge do not get a gecko id, so existing installs keep their extension id, permissions, `_locales`, and storage keys. The shared scripts treat Firefox as Firefox (store links and the `body.Firefox` rules) and treat Chrome and Edge as Chrome.
 
 ### To be done
 

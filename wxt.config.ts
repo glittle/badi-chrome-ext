@@ -101,7 +101,7 @@ export default defineConfig({
       ...sharedManifest,
       browser_specific_settings: {
         gecko: {
-          id: "badi-calendar@glittle.org",
+          id: "glen.little.ffBadi@gmail.com",
           strict_min_version: "121.0",
           data_collection_permissions: {
             required: ["technicalData"],
