@@ -224,6 +224,9 @@ async function prepareForBackgroundAndPopupAsync() {
   common.locationKnown = await getFromStorageLocalAsync(localStorageKey.locationKnown);
   common.locationName = await getFromStorageLocalAsync(localStorageKey.locationName);
   common.locationNameKnown = await getFromStorageLocalAsync(localStorageKey.locationNameKnown);
+  // The stored name belongs to the language that was current when it was saved.
+  // Seed once, so a later language change does not file that name under the new language.
+  seedLocationNameCacheFromStorage();
 
   common.customFormats = await getFromStorageSyncAsync(syncStorageKey.customFormats, []);
   common.googleUid = await getFromStorageLocalAsync(localStorageKey.googleUid, null);
@@ -912,47 +915,169 @@ function getTimeDisplay(d, use24) {
   return time;
 }
 
-async function startGetLocationNameAsync() {
-  // debugger;
+// Names already looked up this session, keyed by coordinates and language.
+// Storage keeps only the name for the current language. This map is not stored.
+var _locationNameCache = {};
+var _locationNameCacheSeeded = false;
 
-  try {
-    const unknownLocation = getMessage("noLocationName");
-    const lat = common.locationLat;
-    const long = common.locationLong;
-    if (!lat || !long) {
-      common.locationName = unknownLocation;
-      // console.log("No location, so not getting location name");
-      return;
+function locationNameCacheKey(lat, long, languageCode) {
+  return `${Number(lat)},${Number(long)}|${languageCode}`;
+}
+
+function clearLocationNameCache() {
+  _locationNameCache = {};
+}
+
+function seedLocationNameCacheFromStorage() {
+  if (_locationNameCacheSeeded) {
+    return;
+  }
+  _locationNameCacheSeeded = true;
+  if (!common.locationLat || !common.locationLong || !common.languageCode) {
+    return;
+  }
+  if (!common.locationNameKnown || !common.locationName) {
+    return;
+  }
+  _locationNameCache[locationNameCacheKey(common.locationLat, common.locationLong, common.languageCode)] = common.locationName;
+}
+
+function findLocationName(typeName, results, getLastMatch) {
+  let match = null;
+  const list = results || [];
+  for (let r = 0; r < list.length; r++) {
+    const result = list[r];
+    if (result.types.indexOf(typeName) !== -1) {
+      match = result.formatted_address;
+      if (!getLastMatch) {
+        return match;
+      }
     }
-    // console.log("Getting location name for", lat, long);
+  }
+  return match;
+}
 
-    // Send a message to the background script to get the city name
-    browser.runtime
-      .sendMessage({
-        action: "getCityName",
-        lat: lat,
-        long: long,
-        unknownLocation: unknownLocation,
-      })
-      .then((response) => {
-        const location = response.city || unknownLocation;
-        // console.log("Location:", location);
+// Geocoding API key. Restricted to the Geocoding API; the Cloud project has a 1,000 request/day quota.
+async function fetchCityNameAsync(lat, long, languageCode) {
+  const key = "AIzaSyAURnmEv_3iDQNwEuqWosERggnbJhJPymc";
+  const url = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${long}&language=${encodeURIComponent(languageCode)}&key=${key}`;
+  const response = await fetch(url);
+  if (!response || !response.ok) {
+    return { ok: false };
+  }
+  const data = await response.json();
+  if (!data || data.error_message || data.status !== "OK" || !data.results || !data.results.length) {
+    return { ok: false };
+  }
+  const city = findLocationName("locality", data.results) || findLocationName("political", data.results);
+  if (!city || city === "Error" || city === "Unknown") {
+    return { ok: false };
+  }
+  return { ok: true, city };
+}
 
-        putInStorageLocalAsync(localStorageKey.locationName, location);
-        common.locationName = location;
+async function storeCurrentLocationNameAsync(name) {
+  common.locationName = name;
+  common.locationNameKnown = true;
+  await putInStorageLocalAsync(localStorageKey.locationName, name);
+  await putInStorageLocalAsync(localStorageKey.locationNameKnown, true);
+}
 
-        const known = location !== unknownLocation;
-        putInStorageLocalAsync(localStorageKey.locationNameKnown, known);
-        common.locationNameKnown = known;
+function refreshShownLocationNames() {
+  if (typeof showLocation === "function") {
+    showLocation();
+    return;
+  }
+  updateLocationNameElements();
+}
 
-        stopLoaderButton();
+function updateLocationNameElements() {
+  if (typeof dom !== "function") {
+    return;
+  }
+  dom(".place").html(common.locationName);
+  dom(".placeName").text(common.locationName);
+  if (typeof document === "undefined") {
+    return;
+  }
+  const header = document.querySelector("#plannerResultsHead th[rowspan='2']");
+  if (!header) {
+    return;
+  }
+  const text = getMessage("plannerStartSunsetForLocation").filledWith(common.locationName);
+  header.textContent = text;
+  const titled = document.querySelectorAll("#plannerResultsHead th[title]");
+  for (let i = 0; i < titled.length; i++) {
+    titled[i].title = text;
+  }
+}
 
-        if (typeof _inPopupPage !== "undefined") {
-          showLocation();
-        }
-      });
+// common.languageCode is already the new language. previousLanguage is the one it replaced.
+// A name cached for these coordinates in the new language is reused and not fetched again.
+async function refetchLocationNameForLanguageAsync(previousLanguage) {
+  if (!common.languageCode || common.languageCode === previousLanguage) {
+    return { refreshed: false };
+  }
+  if (!common.locationLat || !common.locationLong) {
+    return { refreshed: false };
+  }
+  const key = locationNameCacheKey(common.locationLat, common.locationLong, common.languageCode);
+  const cached = _locationNameCache[key];
+  if (cached) {
+    await storeCurrentLocationNameAsync(cached);
+    refreshShownLocationNames();
+    return { refreshed: true, cached: true, city: cached };
+  }
+  const previousName = common.locationName;
+  const previousKnown = common.locationNameKnown;
+  let result;
+  try {
+    result = await fetchCityNameAsync(common.locationLat, common.locationLong, common.languageCode);
   } catch (error) {
     console.log(error);
+    result = { ok: false };
+  }
+  if (!result || !result.ok || !result.city) {
+    common.locationName = previousName;
+    common.locationNameKnown = previousKnown;
+    return { refreshed: false, kept: previousName };
+  }
+  _locationNameCache[key] = result.city;
+  await storeCurrentLocationNameAsync(result.city);
+  refreshShownLocationNames();
+  return { refreshed: true, city: result.city };
+}
+
+async function startGetLocationNameAsync() {
+  const lat = common.locationLat;
+  const long = common.locationLong;
+  if (!lat || !long) {
+    return { ok: false };
+  }
+  const previousName = common.locationName;
+  const previousKnown = common.locationNameKnown;
+  try {
+    const response = await browser.runtime.sendMessage({
+      action: "getCityName",
+      lat: lat,
+      long: long,
+    });
+    if (!response || !response.ok || !response.city) {
+      common.locationName = previousName;
+      common.locationNameKnown = previousKnown;
+      return { ok: false, kept: previousName };
+    }
+    _locationNameCache[locationNameCacheKey(lat, long, common.languageCode)] = response.city;
+    await storeCurrentLocationNameAsync(response.city);
+    refreshShownLocationNames();
+    return { ok: true, city: response.city };
+  } catch (error) {
+    console.log(error);
+    common.locationName = previousName;
+    common.locationNameKnown = previousKnown;
+    return { ok: false, kept: previousName };
+  } finally {
+    stopLoaderButton();
   }
 }
 
@@ -969,13 +1094,14 @@ function startGettingLocation() {
   navigator.geolocation.getCurrentPosition(setLocationAsync, noLocationAsync, positionOptions); // this triggers immediately
 }
 
-function notifyLocationChanged() {
+async function notifyLocationChanged() {
   // The popup and the service worker each keep their own `common` object.
   // After coordinates are stored, the worker must reload them so sunset alarms and the icon update.
+  // Await it so the worker drops cached names before the new lookup is stored.
   if (typeof _inPopupPage === "undefined") {
     return;
   }
-  browser.runtime.sendMessage({ action: "locationChanged" }).catch(() => {});
+  await browser.runtime.sendMessage({ action: "locationChanged" }).catch(() => {});
 }
 
 async function persistLocationAsync() {
@@ -989,10 +1115,14 @@ async function persistLocationAsync() {
 async function setLocationAsync(position) {
   const lat = position.coords.latitude;
   const lng = position.coords.longitude;
-  if (+common.locationLat === lat && +common.locationLong === lng && common.locationNameKnown) {
+  const samePlace = +common.locationLat === lat && +common.locationLong === lng;
+  if (samePlace && common.locationNameKnown) {
     // no changes
     // console.log("Location:", common.locationName, common.locationNameKnown);
     return;
+  }
+  if (!samePlace) {
+    clearLocationNameCache();
   }
 
   // Assign first, then store. Writing the previous (often missing) values removed the keys.

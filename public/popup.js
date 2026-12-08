@@ -1382,7 +1382,7 @@ function startFillingLanguageInput() {
   });
 }
 
-function langSelectChanged(ev) {
+async function langSelectChanged(ev) {
   const select = ev && ev.target ? dom(ev.target) : dom("#setupLang");
   const lang = select.val();
   if (!lang) {
@@ -1391,16 +1391,27 @@ function langSelectChanged(ev) {
 
   dom(".langPicker").not(select).val(lang);
 
-  putInStorageSyncAsync(syncStorageKey.language, lang);
-
   if (lang === common.languageCode) {
     return;
   }
 
-  browser.runtime.sendMessage({ action: "languageChanged" });
+  // The geocode request reads common.languageCode. Set it, and persist it,
+  // before the worker looks the place name up again.
+  common.languageCode = lang;
+  await putInStorageSyncAsync(syncStorageKey.language, lang);
 
-  // reload to apply new language?
-  // location.reload(false);
+  try {
+    const response = await browser.runtime.sendMessage({ action: "languageChanged" });
+    if (response && response.locationName) {
+      common.locationName = response.locationName;
+      common.locationNameKnown = response.locationNameKnown;
+      refreshShownLocationNames();
+    }
+  } catch (error) {
+    console.log(error);
+  }
+
+  // reload to apply new language
   // biome-ignore lint/correctness/noSelfAssign: <explanation>
   location.href = location.href;
 }
@@ -1437,13 +1448,19 @@ async function updateLocationAsync(immediately) {
   inputLng.removeClass("error");
 
   let updateNeeded = !common.locationNameKnown; // if we don't have the name, we need to get it
+  let placeChanged = false;
   if (+common.locationLat !== lat) {
     common.locationLat = lat;
     updateNeeded = true;
+    placeChanged = true;
   }
   if (+common.locationLong !== lng) {
     common.locationLong = lng;
     updateNeeded = true;
+    placeChanged = true;
+  }
+  if (placeChanged) {
+    clearLocationNameCache();
   }
 
   if (updateNeeded) {
@@ -1454,7 +1471,7 @@ async function updateLocationAsync(immediately) {
     await persistLocationAsync();
 
     await refreshDateInfoAndShowAsync();
-    notifyLocationChanged();
+    await notifyLocationChanged();
     await startGetLocationNameAsync();
   }
 }
@@ -1745,7 +1762,7 @@ function showShortcutKeys() {
 }
 
 function showLocation() {
-  dom(".place").html(common.locationName);
+  updateLocationNameElements();
   dom("#locationErrorHolder").toggle(!common.locationKnown);
 }
 

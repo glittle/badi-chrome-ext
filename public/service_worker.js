@@ -183,15 +183,29 @@ browser.runtime.onMessage.addListener((request, sender, sendResponse) => {
         sendResponse({ message: "Thanks. I'm awake now!" });
         break;
 
-      case "languageChanged":
+      case "languageChanged": {
+        // Capture the previous language before prepare loads the new one from storage.
+        const previousLanguage = common.languageCode;
         _knownDateInfos = {};
         await prepareForBackgroundAndPopupAsync();
-        sendResponse({ message: "Language changed" });
+        const result = await refetchLocationNameForLanguageAsync(previousLanguage);
+        sendResponse({
+          ok: true,
+          locationName: common.locationName,
+          locationNameKnown: common.locationNameKnown,
+          refreshed: result.refreshed,
+        });
         break;
+      }
 
-      case "locationChanged":
-        common.locationLat = await getFromStorageLocalAsync(localStorageKey.locationLat);
-        common.locationLong = await getFromStorageLocalAsync(localStorageKey.locationLong);
+      case "locationChanged": {
+        const nextLat = await getFromStorageLocalAsync(localStorageKey.locationLat);
+        const nextLong = await getFromStorageLocalAsync(localStorageKey.locationLong);
+        if (+common.locationLat !== +nextLat || +common.locationLong !== +nextLong) {
+          clearLocationNameCache();
+        }
+        common.locationLat = nextLat;
+        common.locationLong = nextLong;
         common.locationKnown = await getFromStorageLocalAsync(localStorageKey.locationKnown);
         common.locationName = await getFromStorageLocalAsync(localStorageKey.locationName);
         common.locationNameKnown = await getFromStorageLocalAsync(localStorageKey.locationNameKnown);
@@ -199,57 +213,29 @@ browser.runtime.onMessage.addListener((request, sender, sendResponse) => {
         await refreshDateInfoAndShowAsync(true);
         sendResponse({ ok: true });
         break;
+      }
 
-      case "getCityName":
+      case "getCityName": {
         const lat = request.lat;
         const long = request.long;
-        // Geocoding API key. Restricted to the Geocoding API; the Cloud project has a 1,000 request/day quota.
-        const key = "AIzaSyAURnmEv_3iDQNwEuqWosERggnbJhJPymc";
-        const unknownLocation = request.unknownLocation || "Unknown location";
-        console.log("getting City name... lat:", lat, "long:", long, "key:", key);
-        fetch(`https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${long}&language=${common.languageCode}&key=${key}`)
-          .then((response) => response.json())
-          .then((data) => {
-            const error = data.error_message;
-            if (error) {
-              console.error("Error fetching city name:", error);
-              sendResponse({ city: "Error" });
-              return;
-            }
-
-            const status = data.status;
-            const results = data.results;
-            if (results.length > 0) {
-              console.log(results);
-              const city = findLocationName("locality", results) || findLocationName("political", results) || unknownLocation;
-              console.log("city:", city);
-              sendResponse({ city });
-            } else {
-              sendResponse({ city: unknownLocation });
-            }
-          })
-          .catch((error) => {
-            console.error("Error fetching city name:", error);
-            sendResponse({ city: "Error" });
-          });
+        try {
+          const result = await fetchCityNameAsync(lat, long, common.languageCode);
+          if (result.ok && result.city) {
+            _locationNameCache[locationNameCacheKey(lat, long, common.languageCode)] = result.city;
+            await storeCurrentLocationNameAsync(result.city);
+          }
+          sendResponse(result);
+        } catch (error) {
+          console.error("Error fetching city name:", error);
+          sendResponse({ ok: false });
+        }
         break;
+      }
     }
   })();
 
   return true;
 });
-
-const findLocationName = (typeName, results, getLastMatch) => {
-  let match = null;
-  for (let r = 0; r < results.length; r++) {
-    const result = results[r];
-    if (result.types.indexOf(typeName) !== -1) {
-      match = result.formatted_address;
-      if (!getLastMatch) return match;
-    }
-  }
-  return match;
-};
 
 browser.runtime.onMessageExternal.addListener(
   /*
