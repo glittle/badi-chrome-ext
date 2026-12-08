@@ -294,6 +294,14 @@
     "printPage": {
         "message": "छापें"
     },
+    "detectLocation": {
+        "message": "स्थान स्वचालित रूप से पता लगाएँ",
+        "description": "Tooltip and accessible name for the refresh button beside Location Information. It clears a typed location and detects the place from the browser."
+    },
+    "locationManual": {
+        "message": " (मैन्युअल रूप से दर्ज)",
+        "description": "Shown after the refresh icon when latitude and longitude were typed. The leading space is intentional."
+    },
     "themeAuto": {
         "message": "स्वचालित",
         "description": "Popup theme: follow the system light or dark setting"

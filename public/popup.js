@@ -96,8 +96,7 @@ function attachHandlersInPopup() {
   dom(".btnRetry").on("click", () => {
     dom(".setupPlace .place").text(""); //blank the copy on the setup page
     dom(".btnRetry").addClass("active").blur();
-    common.locationNameKnown = false;
-    startGettingLocation();
+    refreshLocationFromBrowser();
   });
   dom("#datePicker").on("keydown", (ev) => {
     ev.stopPropagation();
@@ -129,10 +128,12 @@ function attachHandlersInPopup() {
   });
 
   dom(".setupPlace")
-    .on("paste keydown keypress", "input", () => {
+    .on("paste keydown keypress input", "input", () => {
+      noteManualLocationEdit();
       updateLocationAsync(false);
     })
     .on("change", "input", () => {
+      noteManualLocationEdit();
       updateLocationAsync(true);
     });
 
@@ -1303,6 +1304,7 @@ function fillSetup() {
 
   dom("#inputLat").val(common.locationLat);
   dom("#inputLng").val(common.locationLong);
+  updateLocationManualLabel();
 }
 
 /**

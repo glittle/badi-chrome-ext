@@ -307,6 +307,14 @@
     "printPage": {
         "message": "Drucken"
     },
+    "detectLocation": {
+        "message": "Standort automatisch ermitteln",
+        "description": "Tooltip and accessible name for the refresh button beside Location Information. It clears a typed location and detects the place from the browser."
+    },
+    "locationManual": {
+        "message": " (Manuell eingegeben)",
+        "description": "Shown after the refresh icon when latitude and longitude were typed. The leading space is intentional."
+    },
     "themeAuto": {
         "message": "Automatisch",
         "description": "Popup theme: follow the system light or dark setting"

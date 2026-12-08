@@ -336,8 +336,14 @@ body {
   }
 
   h3.setupPlace {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    column-gap: 0.35em;
+    margin-bottom: 0.15em;
+
     .btnRetry {
-      margin-top: 1px;
+      margin-top: 0;
       float: none;
 
       .btnRetryImg {
@@ -348,6 +354,19 @@ body {
     .btnRetry.active {
       .btnRetryImg {
         background: url(ajax-loader-white.gif) no-repeat;
+      }
+    }
+
+    .locationManualNote {
+      display: none;
+      font-size: 0.78em;
+      font-weight: 450;
+      line-height: 1;
+      color: var(--text-muted);
+      white-space: nowrap;
+
+      &.is-on {
+        display: inline;
       }
     }
   }

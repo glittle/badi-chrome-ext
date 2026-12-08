@@ -294,6 +294,14 @@
     "printPage": {
         "message": "הדפסה"
     },
+    "detectLocation": {
+        "message": "אתר את המיקום באופן אוטומטי",
+        "description": "Tooltip and accessible name for the refresh button beside Location Information. It clears a typed location and detects the place from the browser."
+    },
+    "locationManual": {
+        "message": " (הוזן ידנית)",
+        "description": "Shown after the refresh icon when latitude and longitude were typed. The leading space is intentional."
+    },
     "themeAuto": {
         "message": "אוטומטי",
         "description": "Popup theme: follow the system light or dark setting"

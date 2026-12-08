@@ -123,6 +123,7 @@ var localStorageKey = {
   locationName: "locationName",
   locationNameKnown: "locationNameKnown",
   locationLong: "locationLong",
+  locationManual: "locationManual",
   reminderDefinitions: "reminderDefinitions",
   updateVersion: "updateVersion",
 };
@@ -224,6 +225,8 @@ async function prepareForBackgroundAndPopupAsync() {
   common.locationKnown = await getFromStorageLocalAsync(localStorageKey.locationKnown);
   common.locationName = await getFromStorageLocalAsync(localStorageKey.locationName);
   common.locationNameKnown = await getFromStorageLocalAsync(localStorageKey.locationNameKnown);
+  // True when the user typed the coordinates. Automatic geolocation must not replace them.
+  common.locationManual = await getFromStorageLocalAsync(localStorageKey.locationManual, false);
   // The stored name belongs to the language that was current when it was saved.
   // Seed once, so a later language change does not file that name under the new language.
   seedLocationNameCacheFromStorage();
@@ -1085,7 +1088,42 @@ function stopLoaderButton() {
   dom(".btnRetry").removeClass("active");
 }
 
+function updateLocationManualLabel() {
+  if (typeof dom !== "function") {
+    return;
+  }
+  const note = dom("#locationManualNote");
+  if (!note || !note.length) {
+    return;
+  }
+  note.toggleClass("is-on", !!common.locationManual);
+}
+
+// Called when the user types or edits latitude or longitude.
+async function noteManualLocationEdit() {
+  if (common.locationManual) {
+    return;
+  }
+  common.locationManual = true;
+  updateLocationManualLabel();
+  await putInStorageLocalAsync(localStorageKey.locationManual, true);
+}
+
+// The refresh button: forget the typed lock, then ask the browser once.
+async function refreshLocationFromBrowser() {
+  common.locationManual = false;
+  common.locationNameKnown = false;
+  updateLocationManualLabel();
+  await putInStorageLocalAsync(localStorageKey.locationManual, false);
+  startGettingLocation();
+}
+
 function startGettingLocation() {
+  // Popup open, startup, and the background script all come through here.
+  // A typed location stays until the user clicks the refresh icon.
+  if (common.locationManual) {
+    return;
+  }
   const positionOptions = {
     enableHighAccuracy: false,
     maximumAge: Number.POSITIVE_INFINITY,
@@ -1113,6 +1151,13 @@ async function persistLocationAsync() {
 }
 
 async function setLocationAsync(position) {
+  // Ignore a result that was already in flight when the user started typing.
+  if (common.locationManual) {
+    if (typeof dom === "function") {
+      stopLoaderButton();
+    }
+    return;
+  }
   const lat = position.coords.latitude;
   const lng = position.coords.longitude;
   const samePlace = +common.locationLat === lat && +common.locationLong === lng;
@@ -1147,7 +1192,10 @@ async function setLocationAsync(position) {
 }
 
 async function noLocationAsync(err) {
-  if (common.locationNameKnown) {
+  if (common.locationManual || common.locationNameKnown) {
+    if (typeof dom === "function") {
+      stopLoaderButton();
+    }
     return;
   }
 

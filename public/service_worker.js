@@ -209,6 +209,7 @@ browser.runtime.onMessage.addListener((request, sender, sendResponse) => {
         common.locationKnown = await getFromStorageLocalAsync(localStorageKey.locationKnown);
         common.locationName = await getFromStorageLocalAsync(localStorageKey.locationName);
         common.locationNameKnown = await getFromStorageLocalAsync(localStorageKey.locationNameKnown);
+        common.locationManual = await getFromStorageLocalAsync(localStorageKey.locationManual, false);
         _knownDateInfos = {};
         await refreshDateInfoAndShowAsync(true);
         sendResponse({ ok: true });

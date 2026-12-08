@@ -212,6 +212,14 @@
     "printPage": {
         "message": "Presi"
     },
+    "detectLocation": {
+        "message": "Trovi la lokon aŭtomate",
+        "description": "Tooltip and accessible name for the refresh button beside Location Information. It clears a typed location and detects the place from the browser."
+    },
+    "locationManual": {
+        "message": " (Mane enigita)",
+        "description": "Shown after the refresh icon when latitude and longitude were typed. The leading space is intentional."
+    },
     "themeAuto": {
         "message": "Aŭtomata",
         "description": "Popup theme: follow the system light or dark setting"

@@ -103,8 +103,9 @@ export default defineConfig({
         gecko: {
           id: "glen.little.ffBadi@gmail.com",
           strict_min_version: "121.0",
+          // Coordinates are sent to the Geocoding API for the place name.
           data_collection_permissions: {
-            required: ["technicalData"],
+            required: ["locationInfo"],
           },
         },
       },
