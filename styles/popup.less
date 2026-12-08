@@ -336,15 +336,18 @@ body {
   }
 
   h3.setupPlace {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    column-gap: 0.35em;
-    margin-bottom: 0.15em;
+    // Inline, so the note sits on the heading line after the refresh icon.
+    // The note does not break internally. If a long translation cannot fit,
+    // the whole note wraps onto the next line.
+    > span:first-child {
+      white-space: nowrap;
+      vertical-align: middle;
+    }
 
     .btnRetry {
       margin-top: 0;
       float: none;
+      vertical-align: middle;
 
       .btnRetryImg {
         background: url(ajax-loader-white-img.gif) no-repeat;
@@ -364,6 +367,7 @@ body {
       line-height: 1;
       color: var(--text-muted);
       white-space: nowrap;
+      vertical-align: middle;
 
       &.is-on {
         display: inline;
