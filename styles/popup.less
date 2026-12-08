@@ -348,15 +348,27 @@ body {
       margin-top: 0;
       float: none;
       vertical-align: middle;
+      background: transparent;
+      color: inherit;
+      appearance: none;
 
       .btnRetryImg {
-        background: url(ajax-loader-white-img.gif) no-repeat;
+        background: none;
+        vertical-align: middle;
+
+        svg {
+          display: block;
+          width: 16px;
+          height: 16px;
+        }
       }
-    }
 
-    .btnRetry.active {
-      .btnRetryImg {
-        background: url(ajax-loader-white.gif) no-repeat;
+      &.active .btnRetryImg {
+        background: none;
+
+        svg {
+          animation: btnRetrySpin 0.8s linear infinite;
+        }
       }
     }
 
@@ -1226,6 +1238,9 @@ body:not(.inTab) .selectPages .buttons button.showing .tabName {
 .btnRetry {
   cursor: pointer;
   border: none;
+  background: transparent;
+  color: inherit;
+  appearance: none;
   float: left;
   margin-left: 5px;
   position: relative;
@@ -1242,17 +1257,26 @@ body:not(.inTab) .selectPages .buttons button.showing .tabName {
   }
 
   .btnRetryImg {
-    background: url(./ajax-loader-img.gif) no-repeat;
     width: 16px;
     height: 16px;
     display: inline-block;
     vertical-align: text-top;
+
+    svg {
+      display: block;
+      width: 16px;
+      height: 16px;
+    }
   }
 }
 
-.btnRetry.active {
-  .btnRetryImg {
-    background: url(./ajax-loader.gif) no-repeat;
+.btnRetry.active .btnRetryImg svg {
+  animation: btnRetrySpin 0.8s linear infinite;
+}
+
+@keyframes btnRetrySpin {
+  to {
+    transform: rotate(360deg);
   }
 }
 
