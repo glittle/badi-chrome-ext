@@ -474,24 +474,22 @@ const Cal3 = () => {
     _calendarDiv.find(".today").removeClass("today");
     _calendarDiv.find(".todayTime").remove();
 
-    const currentTime = new Date();
-    const nowDi = getDateInfo(currentTime);
+    const now = new Date();
+    const nowDi = getDateInfo(typeof nowInLocation === "function" ? nowInLocation() : now);
 
     const dayCell = _calendarDiv.find("#cal3_igd{bMonth}_{bDay}".filledWith(nowDi));
     dayCell.addClass("today");
 
-    const start = dayjs(nowDi.frag1SunTimes.sunset);
-    const end = dayjs(nowDi.frag2SunTimes.sunset);
-    const now = dayjs(currentTime);
-
-    let pct = (now.diff(start) / end.diff(start)) * 100;
+    const startMs = nowDi.frag1SunTimes.sunset.getTime();
+    const endMs = nowDi.frag2SunTimes.sunset.getTime();
+    let pct = ((now.getTime() - startMs) / (endMs - startMs)) * 100;
 
     // don't show too close to the edge... looks better
     if (pct < 1) pct = 1;
     if (pct > 99) pct = 99;
 
     // ~~ is like Math.floor()
-    dayCell.append('<div class=todayTime title="{1} {2}" style="left:{0}%"></div>'.filledWith(~~pct, getMessage("Now"), now.format("HH:mm")));
+    dayCell.append('<div class=todayTime title="{1} {2}" style="left:{0}%"></div>'.filledWith(~~pct, getMessage("Now"), locationClockLabel(now)));
 
     clearTimeout(_timeoutTime);
     _timeoutTime = setTimeout(showTodayTime, 15 * 60 * 1000); // 15 minutes

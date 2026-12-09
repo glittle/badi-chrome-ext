@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { loadExtensionScripts } from "./load-scripts.js";
 
-const context = loadExtensionScripts(["public/suncalc.js", "public/holyDays.js"], {
-  common: { locationLat: 32.82, locationLong: 34.99, locationKnown: true },
-});
+const context = loadExtensionScripts(
+  ["public/third-party/tz-lookup.js", "public/location-time.js", "public/suncalc.js", "public/holyDays.js"],
+  { common: { locationLat: 32.82, locationLong: 34.99, locationKnown: true } },
+);
 const engine = context.HolyDays();
 
 describe("Badíʿ dates", () => {

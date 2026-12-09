@@ -1228,7 +1228,7 @@ function changeDay(ev, delta) {
   if (delta2 === 0) {
     // reset to real time
     putInStorageLocalAsync(localStorageKey.focusTimeIsEve, null);
-    setFocusTime(new Date());
+    setFocusTime(wallNow());
   } else {
     const time = getFocusTime();
     if (_di.bNow.eve) {
@@ -1264,7 +1264,7 @@ function changeDay(ev, delta) {
 }
 
 function showWhenResetToNow() {
-  _initialDiStamp = getDateInfo(new Date(), true);
+  _initialDiStamp = getDateInfo(wallNow(), true);
   if (_cal2) {
     _cal2.showTodayTime();
   }
@@ -1463,6 +1463,9 @@ async function updateLocationAsync(immediately) {
   }
   if (placeChanged) {
     clearLocationNameCache();
+    if (typeof assignLocationTimeZone === "function") {
+      assignLocationTimeZone();
+    }
   }
 
   if (updateNeeded) {
@@ -1519,15 +1522,13 @@ function fillStatic() {
 }
 
 function fillEventStart() {
-  // fill ddl
-  const startTime = new Date(2000, 5, 5, 0, 0, 0, 0); // random day
+  // Clock labels, not instants. 6:00 pm stays 6:00 pm at the saved place.
   const startTimes = [];
   for (let h = 1800; h <= 2000; h += 100) {
     for (let m = 0; m <= 30; m += 30) {
-      startTime.setHours(h / 100, m);
       startTimes.push({
         v: h + m,
-        t: getTimeDisplay(startTime),
+        t: formatHoursMinutes(h / 100, m),
       });
       if (h === 2000) {
         break; // to end at 8pm
@@ -1622,38 +1623,8 @@ function BuildSpecialDaysTable(di) {
       }
     }
 
-    if (targetTime === "SS2") {
-      tempDate = new Date(dayInfo.di.frag1SunTimes.sunset.getTime());
-      tempDate.setHours(tempDate.getHours() + 2);
-      // about 2 hours after sunset
-      let minutes = tempDate.getMinutes();
-      minutes = minutes > 30 ? 30 : 0; // start 1/2 hour before
-      tempDate.setMinutes(minutes);
-      dayInfo.Event = {
-        time: tempDate,
-      };
-
-      dayInfo.StartTime = getTimeDisplay(dayInfo.Event.time);
-      addEventTime(dayInfo.Event);
-      dayInfo.EventTime = getMessage("eventTime", dayInfo.Event);
-    } else if (targetTime) {
-      let adjustDTtoST = 0;
-      if (targetTime.slice(-1) === "S") {
-        targetTime = targetTime.slice(0, 4);
-        adjustDTtoST = inStandardTime(targetDi.frag1) ? 0 : 1;
-      }
-      tempDate = new Date(dayInfo.di.frag1.getTime());
-      const timeHour = +targetTime.slice(0, 2);
-      const timeMin = targetTime.slice(-2);
-      tempDate.setHours(timeHour + adjustDTtoST);
-      tempDate.setMinutes(timeMin);
-
-      if (targetDi.frag1SunTimes.sunset.getTime() < tempDate.getTime()) {
-        //dayInfo.isEve = " *";
-      } else {
-        tempDate.setHours(tempDate.getHours() + 24);
-      }
-
+    if (targetTime === "SS2" || targetTime) {
+      tempDate = eventStartInstant(targetDi.frag1, targetTime, targetDi.frag1SunTimes.sunset);
       dayInfo.Event = {
         time: tempDate,
       };
@@ -1664,12 +1635,18 @@ function BuildSpecialDaysTable(di) {
 
     if (dayInfo.Time) {
       if (dayInfo.Type !== "Today") {
-        dayInfo.ST = getMessage(`specialTime_${dayInfo.Time}`);
-        dayInfo.STClass = " SpecialTime";
+        const observed = dayInfo.Event && dayInfo.Event.time;
+        const noteKey = specialTimeNoteKey(dayInfo.Time, targetDi.frag1, observed);
+        if (noteKey) {
+          dayInfo.ST = getMessage(noteKey);
+          dayInfo.STClass = " SpecialTime";
+        }
       }
     } else {
       dayInfo.DefaultTimeClass = " Default";
     }
+
+    dayInfo.EventCell = eventTimeCell(dayInfo.EventTime, dayInfo.ST);
 
     dayInfo.date = getMessage("upcomingDateFormat", targetDi);
 
@@ -1683,7 +1660,7 @@ function BuildSpecialDaysTable(di) {
   rowTemplate.push("<td>{D}</td>");
   rowTemplate.push("<td class=name>{A}</td>"); //{STColSpan}
   rowTemplate.push("<td class=forHD>{NoWork}</td>");
-  rowTemplate.push('<td class=eventTime>{EventTime}<div class="forHD time">{ST}</div></td>'); // {isEve}
+  rowTemplate.push('<td class=eventTime>{^EventCell}</td>'); // {isEve}
   rowTemplate.push("<td>{G}</td>");
   rowTemplate.push("</tr>");
   dom("#specialListBody").html(rowTemplate.join("").filledWithEach(dayInfos.filter((el) => el.Type !== "Fast")));

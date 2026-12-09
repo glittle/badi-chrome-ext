@@ -74,7 +74,7 @@ const CalGreg = (di, host) => {
     let sel = ".bMonth{bMonth}.bDay{bDay}, #gd{frag2Month}_{frag2Day}".filledWith(di);
     _calendarDiv.find(sel).addClass("selected");
 
-    sel = ".bMonth{bMonth}.bDay{bDay}, #gd{frag2Month}_{frag2Day}".filledWith(getDateInfo(new Date()));
+    sel = ".bMonth{bMonth}.bDay{bDay}, #gd{frag2Month}_{frag2Day}".filledWith(getDateInfo(wallNow()));
     _calendarDiv.find(sel).addClass("today");
 
     if (_scrollToMonth !== di.frag2Month) {

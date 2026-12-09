@@ -85,15 +85,14 @@
     }
   };
   const calFormat = (date, addHours, addMinutes) => {
-    if (addHours + addMinutes) {
-      date.setHours(date.getHours() + addHours, date.getMinutes() + addMinutes, 0, 0);
+    let stamp = date.getTime();
+    if (addHours || addMinutes) {
+      stamp += ((addHours || 0) * 60 + (addMinutes || 0)) * 60000;
     }
-    return `${
-      date
-        .toJSON()
-        .replace(/[\-\:]/g, "")
-        .split(".")[0]
-    }Z`;
+    return `${new Date(stamp)
+      .toJSON()
+      .replace(/[\-\:]/g, "")
+      .split(".")[0]}Z`;
   };
   const makeEntries = async (asCsv) => {
     _lines = [];
@@ -267,33 +266,7 @@ END:VEVENT
     //log(dayName, holyDayInfo, di);
 
     let targetTime = holyDayInfo.Time || dom("#eventStart").val();
-    let startTime;
-
-    if (targetTime === "SS2") {
-      startTime = new Date(di.frag1SunTimes.sunset.getTime());
-      startTime.setHours(startTime.getHours() + 2);
-      // about 2 hours after sunset
-      let minutes = startTime.getMinutes();
-      minutes = minutes > 30 ? 30 : 0; // start 1/2 hour before
-      startTime.setMinutes(minutes);
-    } else {
-      let adjustDTtoST = 0;
-      if (targetTime.slice(-1) === "S") {
-        targetTime = targetTime.slice(0, 4);
-        adjustDTtoST = inStandardTime(di.frag1) ? 0 : 1;
-      }
-      startTime = new Date(di.frag1.getTime());
-      const timeHour = +targetTime.slice(0, 2);
-      const timeMin = targetTime.slice(-2);
-      startTime.setHours(timeHour + adjustDTtoST);
-      startTime.setMinutes(timeMin);
-
-      if (di.frag1SunTimes.sunset.getTime() < startTime.getTime()) {
-        //isEve = " *";
-      } else {
-        startTime.setHours(startTime.getHours() + 24);
-      }
-    }
+    const startTime = eventStartInstant(di.frag1, targetTime, di.frag1SunTimes.sunset);
 
     addLine("BEGIN:VEVENT");
 
@@ -322,8 +295,9 @@ END:VEVENT
       location: common.locationName,
     };
 
-    if (holyDayInfo.Time) {
-      extraInfo.SpecialTime = getMessage(`specialTime_${holyDayInfo.Time}`);
+    const noteKey = holyDayInfo.Time ? specialTimeNoteKey(holyDayInfo.Time, di.frag1, startTime) : "";
+    if (noteKey) {
+      extraInfo.SpecialTime = getMessage(noteKey);
       key = "exporterItemDescSpecialTime";
     } else {
       key = "exporterItemDescGeneralTime";
@@ -352,18 +326,7 @@ END:VEVENT
     //log(dayName, feastInfo, di);
 
     const targetTime = dom("#eventStart").val();
-
-    const startTime = new Date(di.frag1.getTime());
-    const timeHour = +targetTime.slice(0, 2);
-    const timeMin = targetTime.slice(-2);
-    startTime.setHours(timeHour);
-    startTime.setMinutes(timeMin);
-
-    if (di.frag1SunTimes.sunset.getTime() < startTime.getTime()) {
-      //isEve = " *";
-    } else {
-      startTime.setHours(startTime.getHours() + 24);
-    }
+    const startTime = eventStartInstant(di.frag1, targetTime, di.frag1SunTimes.sunset);
 
     addLine("BEGIN:VEVENT");
 
