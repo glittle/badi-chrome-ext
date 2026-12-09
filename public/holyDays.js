@@ -2205,17 +2205,54 @@ function inStandardTime(d) {
   return janLocal.getTimezoneOffset() === d.getTimezoneOffset();
 }
 
-// "1500S" is 3 pm standard time. The parenthetical is only useful when the
-// clock is actually on daylight time and the meeting is shown an hour later.
-// "SS2" is a sunset rule and is not a standard-time note.
-function specialTimeNoteKey(rawTime, fragDay) {
+// "1500S" means 15:00 standard time. The note repeats that defined clock.
+// Hide it when the observed local time is that same clock time. A daylight
+// shift (4:00 pm observed, 3 pm defined) still shows the note. "SS2" is not
+// a clock time, so the sunset note stays.
+function definedClock(rawTime) {
+  var time = String(rawTime || "");
+  if (time.slice(-1) !== "S" || time.length < 5) {
+    return null;
+  }
+  var hour = +time.slice(0, 2);
+  var minute = +time.slice(2, 4);
+  if (hour !== hour || minute !== minute) {
+    return null;
+  }
+  return { hour: hour, minute: minute };
+}
+
+function observedTimeMatchesDefined(rawTime, observedInstant) {
+  var defined = definedClock(rawTime);
+  if (!defined || !observedInstant || typeof observedInstant.getTime !== "function" || isNaN(observedInstant.getTime())) {
+    return false;
+  }
+  var parts;
+  if (typeof zonedParts === "function" && typeof locationTimeZone === "function") {
+    parts = zonedParts(observedInstant, locationTimeZone());
+  } else {
+    parts = { hour: observedInstant.getHours(), minute: observedInstant.getMinutes() };
+  }
+  return parts.hour === defined.hour && parts.minute === defined.minute;
+}
+
+function specialTimeNoteKey(rawTime, fragDay, observedInstant) {
   if (!rawTime) {
     return "";
+  }
+  if (observedInstant) {
+    return observedTimeMatchesDefined(rawTime, observedInstant) ? "" : "specialTime_" + rawTime;
   }
   if (String(rawTime).slice(-1) === "S" && inStandardTime(fragDay)) {
     return "";
   }
   return "specialTime_" + rawTime;
+}
+
+// Screen and print use this same cell. An empty note leaves no second line.
+function eventTimeCell(eventTime, definedNote) {
+  var line = definedNote ? '<div class="forHD time">' + definedNote + "</div>" : "";
+  return (eventTime || "") + line;
 }
 
 function copyAndAddDays(oldDate, daysOffset) {

@@ -1635,7 +1635,8 @@ function BuildSpecialDaysTable(di) {
 
     if (dayInfo.Time) {
       if (dayInfo.Type !== "Today") {
-        const noteKey = specialTimeNoteKey(dayInfo.Time, targetDi.frag1);
+        const observed = dayInfo.Event && dayInfo.Event.time;
+        const noteKey = specialTimeNoteKey(dayInfo.Time, targetDi.frag1, observed);
         if (noteKey) {
           dayInfo.ST = getMessage(noteKey);
           dayInfo.STClass = " SpecialTime";
@@ -1644,6 +1645,8 @@ function BuildSpecialDaysTable(di) {
     } else {
       dayInfo.DefaultTimeClass = " Default";
     }
+
+    dayInfo.EventCell = eventTimeCell(dayInfo.EventTime, dayInfo.ST);
 
     dayInfo.date = getMessage("upcomingDateFormat", targetDi);
 
@@ -1657,7 +1660,7 @@ function BuildSpecialDaysTable(di) {
   rowTemplate.push("<td>{D}</td>");
   rowTemplate.push("<td class=name>{A}</td>"); //{STColSpan}
   rowTemplate.push("<td class=forHD>{NoWork}</td>");
-  rowTemplate.push('<td class=eventTime>{EventTime}<div class="forHD time">{ST}</div></td>'); // {isEve}
+  rowTemplate.push('<td class=eventTime>{^EventCell}</td>'); // {isEve}
   rowTemplate.push("<td>{G}</td>");
   rowTemplate.push("</tr>");
   dom("#specialListBody").html(rowTemplate.join("").filledWithEach(dayInfos.filter((el) => el.Type !== "Fast")));
