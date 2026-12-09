@@ -2186,15 +2186,36 @@ function getBadiYear(d) {
 function inStandardTime(d) {
   // January is standard time in the northern hemisphere, which is what the
   // holy-day "standard time" offset has always been compared against.
-  if (typeof zonedTime === "function" && typeof zoneOffsetMinutes === "function") {
-    var tz = locationTimeZone();
+  // A zone that has abolished clock changes is on its year-round civil time
+  // even when a browser's timezone data still has the old summer shift.
+  var tz = typeof locationTimeZone === "function" ? locationTimeZone() : "";
+  if (typeof clocksNoLongerChange === "function" && clocksNoLongerChange(tz, d)) {
+    return true;
+  }
+  if (typeof zonedTime === "function" && typeof zoneOffsetMinutes === "function" && tz) {
     var year = d.getFullYear();
     var jan = zonedTime(year, 0, 1, 12, 0, 0, tz);
     var then = zonedTime(year, d.getMonth(), d.getDate(), 12, 0, 0, tz);
+    if (typeof daylightTimeInEffect === "function") {
+      return !daylightTimeInEffect(d, tz, zoneOffsetMinutes(jan, tz), zoneOffsetMinutes(then, tz));
+    }
     return zoneOffsetMinutes(jan, tz) === zoneOffsetMinutes(then, tz);
   }
   var janLocal = new Date(d.getFullYear(), 0, 1);
   return janLocal.getTimezoneOffset() === d.getTimezoneOffset();
+}
+
+// "1500S" is 3 pm standard time. The parenthetical is only useful when the
+// clock is actually on daylight time and the meeting is shown an hour later.
+// "SS2" is a sunset rule and is not a standard-time note.
+function specialTimeNoteKey(rawTime, fragDay) {
+  if (!rawTime) {
+    return "";
+  }
+  if (String(rawTime).slice(-1) === "S" && inStandardTime(fragDay)) {
+    return "";
+  }
+  return "specialTime_" + rawTime;
 }
 
 function copyAndAddDays(oldDate, daysOffset) {

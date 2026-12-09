@@ -1635,8 +1635,11 @@ function BuildSpecialDaysTable(di) {
 
     if (dayInfo.Time) {
       if (dayInfo.Type !== "Today") {
-        dayInfo.ST = getMessage(`specialTime_${dayInfo.Time}`);
-        dayInfo.STClass = " SpecialTime";
+        const noteKey = specialTimeNoteKey(dayInfo.Time, targetDi.frag1);
+        if (noteKey) {
+          dayInfo.ST = getMessage(noteKey);
+          dayInfo.STClass = " SpecialTime";
+        }
       }
     } else {
       dayInfo.DefaultTimeClass = " Default";

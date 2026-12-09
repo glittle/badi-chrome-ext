@@ -295,8 +295,9 @@ END:VEVENT
       location: common.locationName,
     };
 
-    if (holyDayInfo.Time) {
-      extraInfo.SpecialTime = getMessage(`specialTime_${holyDayInfo.Time}`);
+    const noteKey = holyDayInfo.Time ? specialTimeNoteKey(holyDayInfo.Time, di.frag1) : "";
+    if (noteKey) {
+      extraInfo.SpecialTime = getMessage(noteKey);
       key = "exporterItemDescSpecialTime";
     } else {
       key = "exporterItemDescGeneralTime";

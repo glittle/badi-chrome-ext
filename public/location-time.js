@@ -183,6 +183,48 @@ function instantFromWall(date, timeZone) {
   );
 }
 
+// Alberta (2026-06-18, clocks from 2026-11-01) and British Columbia
+// (2026-03-09, clocks from 2026-11-01) stopped seasonal clock changes and
+// kept the former daylight offset. tzdata 2026b/2026c records that. A browser
+// whose ICU data is older still springs forward, so January and summer
+// offsets disagree and a "standard time" holy day is shown an hour late.
+// From the day the clocks stop changing, treat these zones as on civil time
+// all year. Before that day, summer really was daylight time.
+// Trade-off: this list does not track a later law that brings clock changes
+// back, and it does not override dates when the clocks were still changing.
+var _noClockChangeAfter = {
+  "America/Edmonton": { y: 2026, m: 10, d: 1 },
+  "America/Vancouver": { y: 2026, m: 10, d: 1 },
+};
+
+function clocksNoLongerChange(timeZone, wallDate) {
+  var rule = _noClockChangeAfter[timeZone];
+  if (!rule || !wallDate || typeof wallDate.getFullYear !== "function") {
+    return false;
+  }
+  var y = wallDate.getFullYear();
+  var m = wallDate.getMonth();
+  var day = wallDate.getDate();
+  if (y !== rule.y) {
+    return y > rule.y;
+  }
+  if (m !== rule.m) {
+    return m > rule.m;
+  }
+  return day >= rule.d;
+}
+
+// standardOffset and dateOffset are the zone's UTC offsets in minutes.
+// A mismatch is the seasonal clock change. Zones that have abolished that
+// change are not on daylight time after the cutoff, even if a stale offset
+// pair still differs.
+function daylightTimeInEffect(wallDate, timeZone, standardOffset, dateOffset) {
+  if (clocksNoLongerChange(timeZone, wallDate)) {
+    return false;
+  }
+  return standardOffset !== dateOffset;
+}
+
 function sameLocationDay(a, b, timeZone) {
   var tz = timeZone || locationTimeZone();
   var pa = zonedParts(a, tz);
