@@ -548,6 +548,10 @@ body {
       font-weight: 700;
       color: var(--text);
     }
+
+    label.exportFilter {
+      margin-inline-start: 1.2em;
+    }
   }
 
   .QuickPickTitle {
@@ -1476,6 +1480,10 @@ body.pt_PT #sampleTitle {
   background-color: var(--surface-muted);
 }
 
+#specialListsTable.HolyDays.WorkSuspended tbody tr.HO {
+  display: none;
+}
+
 #specialListsTable .forHD {
   display: none;
 }
@@ -1577,6 +1585,32 @@ body.ta #eventStartHolder {
 #includeWhat {
   margin-right: 20px;
   display: inline-block;
+}
+
+// Same quiet helper style as the Planner's "Holy Days (no work)" buttons.
+// The filled button is the one currently applied to the list.
+.eventsHolyDayScope {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 3px;
+  white-space: normal;
+
+  .button {
+    font-size: 90%;
+    margin: 0;
+    background: transparent;
+    color: var(--heading);
+
+    &.active {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    &:hover {
+      color: var(--accent-text);
+    }
+  }
 }
 
 #fastList {

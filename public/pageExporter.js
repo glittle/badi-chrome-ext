@@ -34,7 +34,8 @@
       item.name = getMessage(`exportOption_${type}`);
       const what = valParts[0];
       if (what !== lastWhat) {
-        item.title = "<div class=exportItemTitle>{0}</div>".filledWith(getMessage(`exportOption_${what}`));
+        const titleClass = what === "Hd" ? "exportItemTitle exportHdTitle" : "exportItemTitle";
+        item.title = `<div class="${titleClass}">{0}</div>`.filledWith(getMessage(`exportOption_${what}`));
         lastWhat = what;
       } else {
         item.title = "";
@@ -42,6 +43,17 @@
     });
 
     dom(".exportOptionList").html(template.filledWithEach(items));
+
+    const hdAnchor = dom(".exportOptionList input")
+      .filter((i, el) => String(el.value).indexOf("Hd_") === 0)
+      .eq(-1)
+      .closest("label")[0];
+    if (hdAnchor) {
+      hdAnchor.insertAdjacentHTML(
+        "afterend",
+        '<label class="exportFilter"><input type="checkbox" class="exportFilter" id="exporterWorkSuspended" value="WorkSuspended" /><span data-msg="exportOnlyWorkSuspended"></span></label>'
+      );
+    }
 
     localizeHtml(".exportOptionList", (originalValue) => {
       let value = originalValue;
@@ -154,8 +166,9 @@
     }
 
     const wantedEventTypes = dom(".exportOptionList input:checked")
-      .map((i, el) => el.value)
-      .get();
+      .not(".exportFilter")
+      .get()
+      .map((el) => el.value);
     console.log(wantedEventTypes);
 
     // process each day... see if there is a wanted type for that day
@@ -261,6 +274,9 @@ END:VEVENT
       return;
     }
     holyDayInfo = holyDayInfo[0]; // focus on first event only
+    if (!holyDayPassesWorkFilter(holyDayInfo, dom("#exporterWorkSuspended").is(":checked"))) {
+      return;
+    }
 
     const dayName = getMessage(holyDayInfo.NameEn);
 
@@ -549,8 +565,8 @@ END:VEVENT
       case "file": {
         //TODO: name file with content and time stamp
         const wantedEventTypes = dom(".exportOptionList input:checked")
-          .map((i, el) => el.value.replace(/\_/g, ""))
-          .get();
+          .get()
+          .map((el) => el.value.replace(/_/g, ""));
         const filename = "Badi__{0}_{1}.ics".filledWith(wantedEventTypes.join("_"), dayjs().format("DDHHmmss"));
         const element = document.createElement("a");
         element.setAttribute("href", `data:text/plain;charset=utf-8,${encodeURIComponent(_lines.join("\r\n"))}`);
@@ -564,6 +580,20 @@ END:VEVENT
         document.body.removeChild(element);
         break;
       }
+    }
+  };
+  const applyWorkSuspendedExportCounts = () => {
+    const only = dom("#exporterWorkSuspended").is(":checked");
+    const count = holyDayExportCount(only);
+    dom(".exportOptionList input").each((i, el) => {
+      if (String(el.value).indexOf("Hd_") === 0) {
+        dom(el).data("num", count);
+      }
+    });
+    const title = dom(".exportHdTitle");
+    if (title.length) {
+      const base = getMessage("exportOption_Hd");
+      title.html(only ? base.replace("11", String(count)) : base);
     }
   };
   const updateTotalToExport = () => {
@@ -583,7 +613,16 @@ END:VEVENT
     });
   };
   const setQuickPicks = (list, alert) => {
-    clearQuickPick();
+    // Recommended sets change which events are exported. They leave the
+    // work-suspended filter as the user saved it.
+    dom("#pageExporter .exportOptionList input:checked")
+      .not(".exportFilter")
+      .each((i, el) => {
+        dom(el).prop("checked", false).trigger("change");
+      });
+    dom("#exporterIncludeAlert:checked").each((i, el) => {
+      dom(el).prop("checked", false).trigger("change");
+    });
     list.forEach((l) => {
       dom("#pageExporter input[value={0}]".filledWith(l)).prop("checked", true).trigger("change");
     });
@@ -596,6 +635,7 @@ END:VEVENT
     dom("#pageExporter").on("change", "input[type=checkbox]", (ev) => {
       const cb = dom(ev.target);
       putInStorageSyncAsync(`exporter_${cb.val()}`, cb.is(":checked"));
+      applyWorkSuspendedExportCounts();
       updateTotalToExport();
     });
     dom("#exporterName, #exporterDateRange").on("change", saveValue);
@@ -635,9 +675,18 @@ END:VEVENT
     dom("#exporterIncludeAlert, #exporterIncludeAlertMin").on("change", refreshAlert);
   };
   const recallSettings = () => {
-    dom("#pageExporter input[type=checkbox]").each(async (i, el) => {
+    const restores = [];
+    dom("#pageExporter input[type=checkbox]").each((i, el) => {
       const cb = dom(el);
-      cb.prop("checked", await getFromStorageSyncAsync(`exporter_${cb.val()}`, false));
+      restores.push(
+        getFromStorageSyncAsync(`exporter_${cb.val()}`, false).then((checked) => {
+          cb.prop("checked", checked);
+        })
+      );
+    });
+    Promise.all(restores).then(() => {
+      applyWorkSuspendedExportCounts();
+      updateTotalToExport();
     });
     dom("#exporterName").val(common.exporter_exporterName);
     const ddlRange = dom("#exporterDateRange");

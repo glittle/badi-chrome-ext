@@ -92,6 +92,14 @@ function attachHandlersInPopup() {
     highlightElements(dom(".eventTime"), 1000);
   });
   dom(".includeThis").on("change, click", SetFiltersForSpecialDaysTable);
+  dom(".eventsHolyDayScope button").on("click", (ev) => {
+    const scope = ev.currentTarget.id === "btnEventsHdWork" ? "work" : "all";
+    setEventsHolyDayScope(scope, true);
+    if (!dom("#includeHolyDays").prop("checked")) {
+      dom("#includeHolyDays").prop("checked", true);
+      SetFiltersForSpecialDaysTable();
+    }
+  });
 
   dom(".btnRetry").on("click", () => {
     dom(".setupPlace .place").text(""); //blank the copy on the setup page
@@ -1557,6 +1565,24 @@ function SetFiltersForSpecialDaysTable(ev) {
   putInStorageSyncAsync(syncStorageKey.includeFeasts, includeFeasts);
   putInStorageSyncAsync(syncStorageKey.includeHolyDays, includeHolyDays);
   dom("#specialListsTable").toggleClass("Feasts", includeFeasts).toggleClass("HolyDays", includeHolyDays);
+  applyEventsHolyDayScope();
+}
+
+// "work" shows the 9 Holy Days on which work is suspended (type HS), the same
+// set as the Planner button "Holy Days (no work)". "all" shows every Holy Day.
+function setEventsHolyDayScope(scope, save) {
+  const workOnly = scope === "work";
+  dom("#btnEventsHdWork").toggleClass("active", workOnly).attr("aria-pressed", workOnly ? "true" : "false");
+  dom("#btnEventsHdAll").toggleClass("active", !workOnly).attr("aria-pressed", workOnly ? "false" : "true");
+  applyEventsHolyDayScope();
+  if (save) {
+    common.holyDaysScope = workOnly ? "work" : "all";
+    putInStorageSyncAsync(syncStorageKey.holyDaysScope, common.holyDaysScope);
+  }
+}
+
+function applyEventsHolyDayScope() {
+  dom("#specialListsTable").toggleClass("WorkSuspended", dom("#btnEventsHdWork").hasClass("active"));
 }
 
 let _lastSpecialDaysYear = 0;
@@ -1805,6 +1831,7 @@ function prepareDefaultsInPopup() {
 
   dom("#includeFeasts").prop("checked", includeFeasts || false);
   dom("#includeHolyDays").prop("checked", includeHolyDays || false);
+  setEventsHolyDayScope(common.holyDaysScope === "work" ? "work" : "all", false);
 
   let showPointer = common.showPointer;
   if (typeof showPointer === "undefined") {

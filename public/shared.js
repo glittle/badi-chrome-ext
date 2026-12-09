@@ -141,6 +141,7 @@ var syncStorageKey = {
   iftttKey: "iftttKey",
   includeFeasts: "includeFeasts",
   includeHolyDays: "includeHolyDays",
+  holyDaysScope: "holyDaysScope", // "all" or "work" (the 9 work-suspended Holy Days)
   jumpTo: "jumpTo",
   language: "language",
   popupTheme: "popupTheme", // "light", "dark", "auto"
@@ -244,6 +245,7 @@ async function prepareForBackgroundAndPopupAsync() {
   common.firstPopup = await getFromStorageLocalAsync(localStorageKey.firstPopup, false);
   common.includeFeasts = await getFromStorageSyncAsync(syncStorageKey.includeFeasts, true);
   common.includeHolyDays = await getFromStorageSyncAsync(syncStorageKey.includeHolyDays, true);
+  common.holyDaysScope = await getFromStorageSyncAsync(syncStorageKey.holyDaysScope, "all");
   common.showPointer = await getFromStorageSyncAsync(syncStorageKey.showPointer, true);
   common.focusTimeAsOf = await getFromStorageLocalAsync(localStorageKey.focusTimeAsOf, "0");
   common.focusPage = await getFromStorageLocalAsync(localStorageKey.focusPage);
