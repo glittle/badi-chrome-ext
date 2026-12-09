@@ -1,5 +1,6 @@
 const CalGreg = (di, host) => {
   let _yearShown = null;
+  let _weekStartShown = null;
   const _specialDays = {};
   let _scrollToMonth = -1;
   const _calendarDiv = dom("#pageCalGreg .calendar");
@@ -62,7 +63,8 @@ const CalGreg = (di, host) => {
     //  }
     //}
 
-    if (newDi.frag2Year !== _yearShown) {
+    const weekStart = normalizeWeekStart(common.weekStart);
+    if (newDi.frag2Year !== _yearShown || weekStart !== _weekStartShown) {
       buildCalendar();
     }
     highlightTargetDay(newDi);
@@ -85,10 +87,14 @@ const CalGreg = (di, host) => {
   function buildCalendar() {
     const gYear = _di.frag2Year;
     _yearShown = gYear;
+    _weekStartShown = normalizeWeekStart(common.weekStart);
 
     const gMonth = _di.frag2Month;
     //    console.log(_yearShown + ' ' + gYear + ' ' + gMonth);
 
+    // The control lives in the open month's header. Pull it out before the
+    // calendar markup is replaced, or that wipe removes it.
+    parkWeekStart();
     _calendarDiv.html("");
 
     for (let m = 0; m < 12; m++) {
@@ -105,6 +111,7 @@ const CalGreg = (di, host) => {
 
     _calendarDiv.find(".month").hide();
     month.show();
+    placeWeekStart(month);
     return;
     //
     //    const  monthTop = month.position().top - 50; // move a bit higher
@@ -137,11 +144,13 @@ const CalGreg = (di, host) => {
     const focusMonth = gMonth;
     const focusDate = new Date(gYear, gMonth, gDay);
 
-    // move to saturday
+    // Move back to the chosen week start (Saturday unless the user picked another).
+    const weekStartsOn = Number(normalizeWeekStart(common.weekStart));
     let gDate = new Date(focusDate.getTime());
     let dow = gDate.getDay();
-    if (dow !== 6) {
-      gDate.setDate(gDate.getDate() - 1 - dow);
+    const daysBack = (dow - weekStartsOn + 7) % 7;
+    if (daysBack !== 0) {
+      gDate.setDate(gDate.getDate() - daysBack);
       gYear = gDate.getFullYear();
       gMonth = gDate.getMonth();
       gDay = gDate.getDate();
@@ -167,7 +176,7 @@ const CalGreg = (di, host) => {
       if (gDate.getDate() !== desiredDay && gMonth !== focusMonth) {
         inFinalWeek = true;
       }
-      if (dow === 6) {
+      if (dow === weekStartsOn) {
         if (week.length > 1) {
           week.push("</tr>");
           weeks.push(week.join(""));
@@ -334,10 +343,13 @@ const CalGreg = (di, host) => {
 
     const dayHeaders = [];
     for (let d = 0; d < 7; d++) {
+      const jsDow = (weekStartsOn + d) % 7;
+      // Badíʿ weekday names are 1-based from Saturday (Jalál).
+      const badiWeekday = 1 + ((jsDow + 1) % 7);
       dayHeaders.push({
-        gDayName: gWeekdayShort[d === 0 ? 6 : d - 1],
-        mDayName: bWeekdayNameSec[d + 1], //<div>{mDayName}</div>
-        arDayName: bWeekdayNamePri[d + 1],
+        gDayName: gWeekdayShort[jsDow],
+        mDayName: bWeekdayNameSec[badiWeekday], //<div>{mDayName}</div>
+        arDayName: bWeekdayNamePri[badiWeekday],
       });
     }
 
@@ -350,8 +362,10 @@ const CalGreg = (di, host) => {
     // tried to use real caption, but gets messed on on some print pages
     const html = [
       "<div class=month id=m{0}>".filledWith(focusMonth),
+      "<div class=monthHead><div class=monthTitles>",
       "<div class=caption>{gMonthName} {gYear} <span>({bMonths})</span></div>".filledWith(monthTitleInfo),
       "<div class=placeName>{0}</div>".filledWith(common.locationName),
+      "</div></div>",
       "{^0}".filledWith("<div class=colName><div>{gDayName}</div><div class=weekDay>{arDayName}</div></div>".filledWithEach(dayHeaders)),
       "{^0}".filledWith(weeks.join("\n")),
       "</div>",
@@ -360,12 +374,29 @@ const CalGreg = (di, host) => {
     _calendarDiv.append(html.join("\n"));
   }
 
+  // One control for the page. It is parked on #pageCalGreg while the year
+  // is rebuilt, then placed in the open month's header row.
+  function parkWeekStart() {
+    const holder = document.getElementById("weekStartHolder");
+    const page = document.getElementById("pageCalGreg");
+    if (!holder || !page || holder.parentElement === page) return;
+    page.insertBefore(holder, page.firstChild);
+  }
+
+  function placeWeekStart(month) {
+    const holder = document.getElementById("weekStartHolder");
+    const head = month && month[0] && month[0].querySelector(".monthHead");
+    if (!holder || !head || holder.parentElement === head) return;
+    head.appendChild(holder);
+  }
+
   preparePage();
 
   return {
     showCalendar: showCalendar,
     resetPageForLanguageChange: () => {
       _yearShown = -1;
+      _weekStartShown = null;
     },
     di: _di,
     scrollToMonth: scrollToMonth,

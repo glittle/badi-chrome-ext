@@ -149,8 +149,20 @@ var syncStorageKey = {
   // planner_{ids}: "planner_{ids}",
   showPointer: "showPointer",
   useArNames: "useArNames",
+  // "6" Saturday (default, the original grid), "0" Sunday, "1" Monday.
+  weekStart: "weekStart",
   zapierWebhook: "zapierWebhook",
 };
+
+// Gregorian calendar week start. Missing or unknown values stay Saturday so
+// existing installs keep the grid they already have.
+function normalizeWeekStart(value) {
+  const text = value === undefined || value === null ? "" : String(value);
+  if (text === "0" || text === "1" || text === "6") {
+    return text;
+  }
+  return "6";
+}
 
 var browserType = {
   Chrome: "Chrome",
@@ -235,6 +247,7 @@ async function prepareForBackgroundAndPopupAsync() {
   common.googleUid = await getFromStorageLocalAsync(localStorageKey.googleUid, null);
 
   common.eventStart = await getFromStorageSyncAsync(syncStorageKey.eventStart, "1930");
+  common.weekStart = normalizeWeekStart(await getFromStorageSyncAsync(syncStorageKey.weekStart, "6"));
   common.jumpTo = await getFromStorageSyncAsync(syncStorageKey.jumpTo, "90");
   common.ifttt = await getFromStorageSyncAsync(syncStorageKey.iftttKey, "");
   common.zapierWebhook = await getFromStorageSyncAsync(syncStorageKey.zapierWebhook, "");

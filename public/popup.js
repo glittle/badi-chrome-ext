@@ -91,6 +91,14 @@ function attachHandlersInPopup() {
     BuildSpecialDaysTable(_di);
     highlightElements(dom(".eventTime"), 1000);
   });
+  dom("#weekStart").on("change", (ev) => {
+    const value = normalizeWeekStart(dom(ev.target).val());
+    putInStorageSyncAsync(syncStorageKey.weekStart, value);
+    common.weekStart = value;
+    if (_calGreg && _di) {
+      _calGreg.showCalendar(_di);
+    }
+  });
   dom(".includeThis").on("change, click", SetFiltersForSpecialDaysTable);
 
   dom(".btnRetry").on("click", () => {
@@ -1537,6 +1545,15 @@ function fillEventStart() {
   dom("#eventStart").html("<option value={v}>{t}</option>".filledWithEach(startTimes)).val(common.eventStart);
 }
 
+function fillWeekStart() {
+  const choices = [
+    { v: "6", t: getMessage("weekStartSaturday") },
+    { v: "0", t: getMessage("weekStartSunday") },
+    { v: "1", t: getMessage("weekStartMonday") },
+  ];
+  dom("#weekStart").html("<option value={v}>{t}</option>".filledWithEach(choices)).val(normalizeWeekStart(common.weekStart));
+}
+
 function SetFiltersForSpecialDaysTable(ev) {
   let includeFeasts = dom("#includeFeasts").prop("checked");
   let includeHolyDays = dom("#includeHolyDays").prop("checked");
@@ -1892,6 +1909,7 @@ async function prepare2() {
 
   updateLoadProgress("fill eventStart");
   fillEventStart();
+  fillWeekStart();
 
   updateLoadProgress("fill static");
   fillStatic();
