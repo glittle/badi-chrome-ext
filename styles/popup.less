@@ -1471,7 +1471,8 @@ body.pt_PT #sampleTitle {
   display: table-row;
 }
 
-#specialListsTable.HolyDays tbody tr.H {
+#specialListsTable.HolyDays tbody tr.HS,
+#specialListsTable.OtherHolyDays tbody tr.HO {
   display: table-row;
   background-color: var(--surface-muted);
 }
@@ -1480,11 +1481,13 @@ body.pt_PT #sampleTitle {
   display: none;
 }
 
-#specialListsTable.HolyDays .forHD {
+#specialListsTable.HolyDays .forHD,
+#specialListsTable.OtherHolyDays .forHD {
   display: table-cell;
 }
 
-#specialListsTable.HolyDays .forFeast {
+#specialListsTable.HolyDays .forFeast,
+#specialListsTable.OtherHolyDays .forFeast {
   display: none;
 }
 
@@ -1576,7 +1579,25 @@ body.ta #eventStartHolder {
 
 #includeWhat {
   margin-right: 20px;
-  display: inline-block;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.85em;
+  row-gap: 2px;
+  vertical-align: middle;
+
+  label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  input[type="checkbox"] {
+    margin: 0;
+    flex: none;
+  }
 }
 
 #fastList {
@@ -2036,14 +2057,18 @@ body[data-pageid="pageSetup"] {
   #specialListsTable,
   #specialListsTable th,
   #specialListsTable td,
-  #specialListsTable.HolyDays tbody tr.H,
-  #specialListsTable.HolyDays tbody tr.H td {
+  #specialListsTable.HolyDays tbody tr.HS,
+  #specialListsTable.HolyDays tbody tr.HS td,
+  #specialListsTable.OtherHolyDays tbody tr.HO,
+  #specialListsTable.OtherHolyDays tbody tr.HO td {
     background-color: #fff !important;
     color: #1c1917 !important;
   }
 
-  #specialListsTable.HolyDays tbody tr.H,
-  #specialListsTable.HolyDays tbody tr.H td {
+  #specialListsTable.HolyDays tbody tr.HS,
+  #specialListsTable.HolyDays tbody tr.HS td,
+  #specialListsTable.OtherHolyDays tbody tr.HO,
+  #specialListsTable.OtherHolyDays tbody tr.HO td {
     background-color: #f6f3ee !important;
   }
 

@@ -1540,23 +1540,32 @@ function fillEventStart() {
 function SetFiltersForSpecialDaysTable(ev) {
   let includeFeasts = dom("#includeFeasts").prop("checked");
   let includeHolyDays = dom("#includeHolyDays").prop("checked");
+  let includeOtherHolyDays = dom("#includeOtherHolyDays").prop("checked");
 
-  if (!includeFeasts && !includeHolyDays) {
+  if (!includeFeasts && !includeHolyDays && !includeOtherHolyDays) {
     if (ev) {
-      // both turned off?  turn on one
+      // all turned off? turn one back on so the list is not empty
       const clicked = dom(ev.target).closest("input").attr("id");
       dom(clicked === "includeFeasts" ? "#includeHolyDays" : "#includeFeasts").prop("checked", true);
     } else {
-      //default to holy days
+      //default to the work-suspended Holy Days
       dom("#includeHolyDays").prop("checked", true);
     }
     includeFeasts = dom("#includeFeasts").prop("checked");
     includeHolyDays = dom("#includeHolyDays").prop("checked");
+    includeOtherHolyDays = dom("#includeOtherHolyDays").prop("checked");
   }
 
   putInStorageSyncAsync(syncStorageKey.includeFeasts, includeFeasts);
   putInStorageSyncAsync(syncStorageKey.includeHolyDays, includeHolyDays);
-  dom("#specialListsTable").toggleClass("Feasts", includeFeasts).toggleClass("HolyDays", includeHolyDays);
+  putInStorageSyncAsync(syncStorageKey.includeOtherHolyDays, includeOtherHolyDays);
+  common.includeFeasts = includeFeasts;
+  common.includeHolyDays = includeHolyDays;
+  common.includeOtherHolyDays = includeOtherHolyDays;
+  dom("#specialListsTable")
+    .toggleClass("Feasts", includeFeasts)
+    .toggleClass("HolyDays", includeHolyDays)
+    .toggleClass("OtherHolyDays", includeOtherHolyDays);
 }
 
 let _lastSpecialDaysYear = 0;
@@ -1803,8 +1812,13 @@ function prepareDefaultsInPopup() {
     includeHolyDays = true;
   }
 
+  if (typeof common.includeOtherHolyDays === "undefined") {
+    common.includeOtherHolyDays = !!includeHolyDays;
+  }
+
   dom("#includeFeasts").prop("checked", includeFeasts || false);
   dom("#includeHolyDays").prop("checked", includeHolyDays || false);
+  dom("#includeOtherHolyDays").prop("checked", common.includeOtherHolyDays || false);
 
   let showPointer = common.showPointer;
   if (typeof showPointer === "undefined") {

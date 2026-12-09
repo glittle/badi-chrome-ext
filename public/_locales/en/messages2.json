@@ -69,6 +69,10 @@
     "exportOption_Hd": {
         "message": "Holy Days <em>(11 days)</em>"
     },
+    "exportOnlyWorkSuspended": {
+        "message": "Only work-suspended Holy Days",
+        "description": "First checkbox in the Holy Day export options. When checked, export only the 9 Holy Days on which work is suspended."
+    },
     "exportOption_Start": {
         "message": "Event at designated observation time or usual meeting time"
     },
@@ -315,6 +319,10 @@
     "includeHolyDays": {
         "message": "<u>H</u>oly Days",
         "description": "choosing what to include in the listing"
+    },
+    "includeOtherHolyDays": {
+        "message": "<u>O</u>ther Holy Days",
+        "description": "Shows the Holy Days on which work is not suspended: the Day of the Covenant and the Ascension of Abdu'l-Baha."
     },
     "includeThese": {
         "message": "Show",
