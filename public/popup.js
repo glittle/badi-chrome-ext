@@ -92,14 +92,6 @@ function attachHandlersInPopup() {
     highlightElements(dom(".eventTime"), 1000);
   });
   dom(".includeThis").on("change, click", SetFiltersForSpecialDaysTable);
-  dom(".eventsHolyDayScope button").on("click", (ev) => {
-    const scope = ev.currentTarget.id === "btnEventsHdWork" ? "work" : "all";
-    setEventsHolyDayScope(scope, true);
-    if (!dom("#includeHolyDays").prop("checked")) {
-      dom("#includeHolyDays").prop("checked", true);
-      SetFiltersForSpecialDaysTable();
-    }
-  });
 
   dom(".btnRetry").on("click", () => {
     dom(".setupPlace .place").text(""); //blank the copy on the setup page
@@ -1548,41 +1540,32 @@ function fillEventStart() {
 function SetFiltersForSpecialDaysTable(ev) {
   let includeFeasts = dom("#includeFeasts").prop("checked");
   let includeHolyDays = dom("#includeHolyDays").prop("checked");
+  let includeOtherHolyDays = dom("#includeOtherHolyDays").prop("checked");
 
-  if (!includeFeasts && !includeHolyDays) {
+  if (!includeFeasts && !includeHolyDays && !includeOtherHolyDays) {
     if (ev) {
-      // both turned off?  turn on one
+      // all turned off? turn one back on so the list is not empty
       const clicked = dom(ev.target).closest("input").attr("id");
       dom(clicked === "includeFeasts" ? "#includeHolyDays" : "#includeFeasts").prop("checked", true);
     } else {
-      //default to holy days
+      //default to the work-suspended Holy Days
       dom("#includeHolyDays").prop("checked", true);
     }
     includeFeasts = dom("#includeFeasts").prop("checked");
     includeHolyDays = dom("#includeHolyDays").prop("checked");
+    includeOtherHolyDays = dom("#includeOtherHolyDays").prop("checked");
   }
 
   putInStorageSyncAsync(syncStorageKey.includeFeasts, includeFeasts);
   putInStorageSyncAsync(syncStorageKey.includeHolyDays, includeHolyDays);
-  dom("#specialListsTable").toggleClass("Feasts", includeFeasts).toggleClass("HolyDays", includeHolyDays);
-  applyEventsHolyDayScope();
-}
-
-// "work" shows the 9 Holy Days on which work is suspended (type HS), the same
-// set as the Planner button "Holy Days (no work)". "all" shows every Holy Day.
-function setEventsHolyDayScope(scope, save) {
-  const workOnly = scope === "work";
-  dom("#btnEventsHdWork").toggleClass("active", workOnly).attr("aria-pressed", workOnly ? "true" : "false");
-  dom("#btnEventsHdAll").toggleClass("active", !workOnly).attr("aria-pressed", workOnly ? "false" : "true");
-  applyEventsHolyDayScope();
-  if (save) {
-    common.holyDaysScope = workOnly ? "work" : "all";
-    putInStorageSyncAsync(syncStorageKey.holyDaysScope, common.holyDaysScope);
-  }
-}
-
-function applyEventsHolyDayScope() {
-  dom("#specialListsTable").toggleClass("WorkSuspended", dom("#btnEventsHdWork").hasClass("active"));
+  putInStorageSyncAsync(syncStorageKey.includeOtherHolyDays, includeOtherHolyDays);
+  common.includeFeasts = includeFeasts;
+  common.includeHolyDays = includeHolyDays;
+  common.includeOtherHolyDays = includeOtherHolyDays;
+  dom("#specialListsTable")
+    .toggleClass("Feasts", includeFeasts)
+    .toggleClass("HolyDays", includeHolyDays)
+    .toggleClass("OtherHolyDays", includeOtherHolyDays);
 }
 
 let _lastSpecialDaysYear = 0;
@@ -1829,9 +1812,13 @@ function prepareDefaultsInPopup() {
     includeHolyDays = true;
   }
 
+  if (typeof common.includeOtherHolyDays === "undefined") {
+    common.includeOtherHolyDays = !!includeHolyDays;
+  }
+
   dom("#includeFeasts").prop("checked", includeFeasts || false);
   dom("#includeHolyDays").prop("checked", includeHolyDays || false);
-  setEventsHolyDayScope(common.holyDaysScope === "work" ? "work" : "all", false);
+  dom("#includeOtherHolyDays").prop("checked", common.includeOtherHolyDays || false);
 
   let showPointer = common.showPointer;
   if (typeof showPointer === "undefined") {

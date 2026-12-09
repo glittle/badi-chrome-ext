@@ -141,7 +141,7 @@ var syncStorageKey = {
   iftttKey: "iftttKey",
   includeFeasts: "includeFeasts",
   includeHolyDays: "includeHolyDays",
-  holyDaysScope: "holyDaysScope", // "all" or "work" (the 9 work-suspended Holy Days)
+  includeOtherHolyDays: "includeOtherHolyDays",
   jumpTo: "jumpTo",
   language: "language",
   popupTheme: "popupTheme", // "light", "dark", "auto"
@@ -245,7 +245,9 @@ async function prepareForBackgroundAndPopupAsync() {
   common.firstPopup = await getFromStorageLocalAsync(localStorageKey.firstPopup, false);
   common.includeFeasts = await getFromStorageSyncAsync(syncStorageKey.includeFeasts, true);
   common.includeHolyDays = await getFromStorageSyncAsync(syncStorageKey.includeHolyDays, true);
-  common.holyDaysScope = await getFromStorageSyncAsync(syncStorageKey.holyDaysScope, "all");
+  common.includeOtherHolyDays = await loadIncludeOtherHolyDays();
+  // The draft Events buttons stored this. The checkboxes replace it.
+  removeFromStorageSyncAsync("holyDaysScope");
   common.showPointer = await getFromStorageSyncAsync(syncStorageKey.showPointer, true);
   common.focusTimeAsOf = await getFromStorageLocalAsync(localStorageKey.focusTimeAsOf, "0");
   common.focusPage = await getFromStorageLocalAsync(localStorageKey.focusPage);
@@ -1993,6 +1995,37 @@ async function removeFromStorageByPrefixSyncAsync(prefix) {
 
 /** Generic versions */
 const ObjectConstant = "$****$";
+
+// Other Holy Days is the two days on which work is not suspended.
+// An existing "Holy Days" choice used to show all eleven, so that saved
+// choice is copied onto the new checkbox. A new install uses the same
+// default as Holy Days (checked).
+function defaultIncludeOtherHolyDays(storedOther, storedHoly) {
+  if (typeof storedOther === "boolean") return storedOther;
+  if (typeof storedHoly === "boolean") return storedHoly;
+  return true;
+}
+
+async function readStoredBoolean(key) {
+  const stored = await browser.storage.sync.get(key);
+  if (!stored || !Object.prototype.hasOwnProperty.call(stored, key)) return undefined;
+  const value = stored[key];
+  if (typeof value === "string" && value.substring(0, ObjectConstant.length) === ObjectConstant) {
+    return JSON.parse(value.substring(ObjectConstant.length));
+  }
+  if (typeof value === "boolean") return value;
+  return undefined;
+}
+
+async function loadIncludeOtherHolyDays() {
+  const storedOther = await readStoredBoolean(syncStorageKey.includeOtherHolyDays);
+  const storedHoly = await readStoredBoolean(syncStorageKey.includeHolyDays);
+  const includeOther = defaultIncludeOtherHolyDays(storedOther, storedHoly);
+  if (typeof storedOther !== "boolean") {
+    putInStorageSyncAsync(syncStorageKey.includeOtherHolyDays, includeOther);
+  }
+  return includeOther;
+}
 
 async function putInStorageRawAsync(storageType, key, value) {
   if (value === null || value === undefined) {

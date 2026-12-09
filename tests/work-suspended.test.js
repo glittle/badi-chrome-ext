@@ -74,13 +74,17 @@ describe("work-suspended Holy Days", () => {
 describe("events and export controls", () => {
   const popupHtml = fs.readFileSync("entrypoints/popup.html", "utf8");
 
-  it("puts the page 2 buttons inside the block that print already hides", () => {
+  it("puts three independent Show checkboxes inside the block that print already hides", () => {
     const includeWhat = popupHtml.slice(popupHtml.indexOf('id="includeWhat"'), popupHtml.indexOf('id="eventStart"'));
-    expect(includeWhat).toContain('id="btnEventsHdWork"');
-    expect(includeWhat).toContain('data-msg="btnPlannerHelperHD1"');
-    expect(includeWhat).toContain('id="btnEventsHdAll"');
-    expect(includeWhat).toContain('data-msg="btnPlannerHelperHD2"');
-    expect(includeWhat.indexOf("btnEventsHdWork")).toBeLessThan(includeWhat.indexOf("btnEventsHdAll"));
+    expect(includeWhat).not.toContain("btnEventsHdWork");
+    expect(includeWhat).not.toContain("btnEventsHdAll");
+    expect(includeWhat).toContain('id="includeFeasts"');
+    expect(includeWhat).toContain('id="includeHolyDays"');
+    expect(includeWhat).toContain('id="includeOtherHolyDays"');
+    expect(includeWhat).toContain('data-msg="btnPlannerHelperHD1,extractAccessKeyFor:includeHolyDays"');
+    expect(includeWhat).toContain('data-msg="includeOtherHolyDays,extractAccessKeyFor:includeOtherHolyDays"');
+    expect(includeWhat.indexOf("includeFeasts")).toBeLessThan(includeWhat.indexOf("includeHolyDays"));
+    expect(includeWhat.indexOf("includeHolyDays")).toBeLessThan(includeWhat.indexOf("includeOtherHolyDays"));
   });
 
   it("keeps the English helper labels and adds the export checkbox string", () => {
@@ -88,14 +92,23 @@ describe("events and export controls", () => {
     const messages2 = JSON.parse(fs.readFileSync("public/_locales/en/messages2.json", "utf8"));
     expect(messages.btnPlannerHelperHD1.message).toBe("Holy Days (no work)");
     expect(messages.btnPlannerHelperHD2.message).toBe("All Holy Days");
+    expect(messages2.includeOtherHolyDays.message).toBe("<u>O</u>ther Holy Days");
     expect(messages2.exportOnlyWorkSuspended.message).toBe("Only work-suspended Holy Days");
+  });
+
+  it("copies a saved Holy Days choice onto Other Holy Days, and defaults new installs to checked", () => {
+    const shared = loadExtensionScripts(["public/shared.js"], { browser: { storage: { local: {}, sync: {} } } });
+    expect(shared.defaultIncludeOtherHolyDays(undefined, true)).toBe(true);
+    expect(shared.defaultIncludeOtherHolyDays(undefined, false)).toBe(false);
+    expect(shared.defaultIncludeOtherHolyDays(undefined, undefined)).toBe(true);
+    expect(shared.defaultIncludeOtherHolyDays(false, true)).toBe(false);
   });
 });
 
 describe("work-suspended presentation", () => {
   let css = "";
 
-  it("shows only HS rows when WorkSuspended is set, in light and dark", async () => {
+  it("shows HS and HO rows from separate checkboxes, in light and dark", async () => {
     const source = fs.readFileSync("styles/popup.less", "utf8");
     css = (
       await less.render(source, {
@@ -107,44 +120,57 @@ describe("work-suspended presentation", () => {
 
     const page = new JSDOM(
       `<style>${css}</style>
-      <table id="specialListsTable" class="HolyDays Feasts">
+      <span id="includeWhat">
+        <span>Show</span>
+        <label id="feastLabel"><input type="checkbox" id="includeFeasts" /></label>
+        <label id="workLabel"><input type="checkbox" id="includeHolyDays" /></label>
+        <label id="otherLabel"><input type="checkbox" id="includeOtherHolyDays" /></label>
+      </span>
+      <table id="specialListsTable" class="HolyDays">
+        <thead><tr><th class="forHD" id="hdHead">Suspend</th><th class="forFeast" id="feastHead">Feast</th></tr></thead>
         <tbody>
           <tr class="HS H" id="suspended"><td>Naw-Rúz</td></tr>
           <tr class="HO H" id="other"><td>Covenant</td></tr>
           <tr class="M" id="feast"><td>Feast</td></tr>
         </tbody>
-      </table>
-      <span class="eventsHolyDayScope">
-        <button class="button" id="idle">Holy Days (no work)</button>
-        <button class="button active" id="on">All Holy Days</button>
-      </span>`,
+      </table>`,
       { url: "https://example.test/popup.html" }
     );
     const { document, getComputedStyle } = page.window;
     const shown = (id) => getComputedStyle(document.getElementById(id)).display;
+    const table = document.getElementById("specialListsTable");
 
+    expect(shown("suspended")).toBe("table-row");
+    expect(shown("other")).toBe("none");
+    expect(shown("feast")).toBe("none");
+    expect(shown("hdHead")).toBe("table-cell");
+
+    table.classList.remove("HolyDays");
+    table.classList.add("OtherHolyDays");
+    expect(shown("suspended")).toBe("none");
+    expect(shown("other")).toBe("table-row");
+    expect(shown("feast")).toBe("none");
+    expect(shown("hdHead")).toBe("table-cell");
+    expect(shown("feastHead")).toBe("none");
+
+    table.classList.add("HolyDays", "Feasts");
     expect(shown("suspended")).toBe("table-row");
     expect(shown("other")).toBe("table-row");
     expect(shown("feast")).toBe("table-row");
 
-    document.getElementById("specialListsTable").classList.add("WorkSuspended");
-    expect(shown("suspended")).toBe("table-row");
-    expect(shown("other")).toBe("none");
-    expect(shown("feast")).toBe("table-row");
+    const labelDisplay = getComputedStyle(document.getElementById("workLabel")).display;
+    expect(["inline-flex", "flex"]).toContain(labelDisplay);
+    expect(getComputedStyle(document.getElementById("feastLabel")).display).toBe(labelDisplay);
+    expect(getComputedStyle(document.getElementById("otherLabel")).display).toBe(labelDisplay);
+    expect(getComputedStyle(document.getElementById("includeWhat")).alignItems).toBe("center");
 
     document.documentElement.setAttribute("data-theme", "light");
-    const on = document.getElementById("on");
-    const idle = document.getElementById("idle");
-    expect(getComputedStyle(on).backgroundColor).toBe("rgb(47, 111, 58)");
-    expect(getComputedStyle(on).color).toBe("rgb(255, 255, 255)");
-    expect(getComputedStyle(idle).color).toBe("rgb(47, 107, 50)");
-
+    expect(getComputedStyle(document.getElementById("includeHolyDays")).accentColor).toBe("rgb(47, 111, 58)");
     document.documentElement.setAttribute("data-theme", "dark");
-    expect(getComputedStyle(on).backgroundColor).toBe("rgb(134, 239, 172)");
-    expect(getComputedStyle(on).color).toBe("rgb(20, 83, 45)");
-    expect(getComputedStyle(idle).color).toBe("rgb(187, 247, 208)");
+    expect(getComputedStyle(document.getElementById("includeOtherHolyDays")).accentColor).toBe("rgb(134, 239, 172)");
 
     expect(css).toMatch(/@media print[\s\S]*#includeWhat,\s*#askShowPointer\s*\{\s*display:\s*none/);
+    expect(css).not.toContain("WorkSuspended");
   });
 });
 
@@ -236,5 +262,322 @@ describe("export page filter", () => {
     expect(page.window.__store.exporter_WorkSuspended).toBe(false);
     expect(document.querySelector(".exportHdTitle").textContent).toBe("Holy Days (11 days)");
     expect(page.window.dom('input[value="Hd_AllDay"]').data("num")).toBe(11);
+  });
+});
+
+describe("export file contents for Badí year 182", () => {
+  const scripts = [
+    "public/dom.js",
+    "public/third-party/dayjs.min.js",
+    "public/third-party/utc.js",
+    "public/third-party/timezone.js",
+    "public/suncalc.js",
+    "public/holyDays.js",
+    "public/shared.js",
+  ];
+
+  function englishMessages() {
+    const merged = {};
+    for (const name of ["messages.json", "messages2.json", "messages3.json", "messages4.json"]) {
+      const file = JSON.parse(fs.readFileSync(`public/_locales/en/${name}`, "utf8"));
+      for (const [key, value] of Object.entries(file)) merged[key.toLowerCase()] = value.message;
+    }
+    return merged;
+  }
+
+  function unfold(text) {
+    return text.replace(/\r\n/g, "\n").replace(/\n[ \t]/g, "");
+  }
+
+  function vevents(text) {
+    return unfold(text)
+      .split("BEGIN:VEVENT")
+      .slice(1)
+      .map((chunk) => {
+        const body = chunk.split("END:VEVENT")[0];
+        const entry = {};
+        for (const line of body.split("\n")) {
+          const splitAt = line.indexOf(":");
+          if (splitAt > 0) entry[line.slice(0, splitAt)] = line.slice(splitAt + 1);
+        }
+        return entry;
+      });
+  }
+
+  function localYmd(date) {
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${date.getFullYear()}-${month}-${day}`;
+  }
+
+  it("writes the ics download for both Holy Day sets without changing Feasts or the Fast", async () => {
+    const html = `<div id="pageExporter">
+      <div class="exportOptionList"></div>
+      <input id="exporterName" />
+      <select id="exporterDateRange">
+        <option id="exportRange_Badi_0"></option>
+        <option id="exportRange_Badi_1"></option>
+        <option id="exportRange_Greg_0"></option>
+        <option id="exportRange_Greg_1"></option>
+      </select>
+      <select id="eventStart"><option value="1930">7:30 pm</option></select>
+      <input id="exporterIncludeAlert" type="checkbox" value="location" />
+      <select id="exporterIncludeAlertMin"></select>
+      <span id="exportNum"></span>
+      <button id="btnQuickPick1" type="button"></button>
+      <button id="btnQuickPick2" type="button"></button>
+      <button id="btnQuickPick3" type="button"></button>
+      <button id="btnQuickPickClear" type="button"></button>
+      <button id="btnExportFile" type="button"></button>
+      <button id="btnExportGoogle" type="button"></button>
+      <button id="btnExportTest" type="button"></button>
+      <button id="btnHideSample" type="button"></button>
+      <textarea id="exporterTest"></textarea>
+    </div>`;
+    const page = new JSDOM(html, { url: "https://example.test/popup.html", runScripts: "dangerously" });
+    const vmContext = page.getInternalVMContext();
+    for (const file of scripts) {
+      vm.runInContext(fs.readFileSync(file, "utf8"), vmContext, { filename: file });
+    }
+
+    const downloads = [];
+    vmContext.HTMLAnchorElement.prototype.click = function click() {
+      const href = this.getAttribute("href") || "";
+      const comma = href.indexOf(",");
+      downloads.push({
+        name: this.getAttribute("download"),
+        text: decodeURIComponent(href.slice(comma + 1)),
+      });
+    };
+
+    const store = {};
+    vmContext.browser = {
+      storage: {
+        sync: {
+          async get(key) {
+            if (typeof key !== "string") return {};
+            return Object.prototype.hasOwnProperty.call(store, key) ? { [key]: store[key] } : {};
+          },
+          async set(obj) {
+            Object.assign(store, obj);
+          },
+          async remove(key) {
+            delete store[key];
+          },
+        },
+        local: {
+          async get() {
+            return {};
+          },
+          async set() {},
+          async remove() {},
+        },
+      },
+    };
+    vmContext._rawMessages = englishMessages();
+    vmContext._cachedMessages = {};
+    vmContext.common.locationLat = 32.82;
+    vmContext.common.locationLong = 34.99;
+    vmContext.common.locationName = "Haifa";
+    vmContext.common.locationKnown = true;
+    vmContext.common.useArNames = false;
+    vmContext.common.numberFormatter = new Intl.NumberFormat("en", { useGrouping: false, maximumFractionDigits: 4 });
+    vmContext.common.exporter_exporterName = "Badí Calendar";
+    vmContext.common.exporter_exporterDateRange = "Badi182";
+    vmContext.common.exporter_alertMinutes = "B0";
+    vmContext._di = { currentYear: 2025, bYear: 182 };
+    const msg = (key) => vmContext.getMessage(key);
+    const split = vmContext.splitSeparator;
+    vmContext.bMonthNameAr = msg("bMonthNameAr").split(split);
+    vmContext.bMonthMeaning = msg("bMonthMeaning").split(split);
+    vmContext.bWeekdayNameAr = msg("bWeekdayNameAr").split(split);
+    vmContext.bWeekdayMeaning = msg("bWeekdayMeaning").split(split);
+    vmContext.bYearInVahidNameAr = msg("bYearInVahidNameAr").split(split);
+    vmContext.bYearInVahidMeaning = msg("bYearInVahidMeaning").split(split);
+    vmContext.gWeekdayLong = msg("gWeekdayLong").split(split);
+    vmContext.gWeekdayShort = msg("gWeekdayShort").split(split);
+    vmContext.gMonthLong = msg("gMonthLong").split(split);
+    vmContext.gMonthShort = msg("gMonthShort").split(split);
+    vmContext.ordinal = msg("ordinal").split(split);
+    vmContext.ordinalNames = msg("ordinalNames").split(split);
+    vmContext.elements = msg("elements").split(split);
+    vmContext.use24HourClock = false;
+    vmContext._holyDaysEngine = vmContext.HolyDays();
+    vmContext.dayjs.extend(vmContext.dayjs_plugin_utc);
+    vmContext.dayjs.extend(vmContext.dayjs_plugin_timezone);
+
+    vm.runInContext(
+      `${fs.readFileSync("public/pageExporter.js", "utf8")}\nthis.PageExporter = PageExporter;\n`,
+      vmContext,
+      { filename: "public/pageExporter.js" }
+    );
+    vm.runInContext("this.__exporter = PageExporter();", vmContext);
+    await new Promise((resolve) => setTimeout(resolve, 30));
+
+    const expected = vmContext._holyDaysEngine
+      .prepareDateInfos(182)
+      .filter((dayInfo) => dayInfo.Type && dayInfo.Type.charAt(0) === "H")
+      .map((dayInfo) => ({
+        name: msg(dayInfo.NameEn),
+        code: dayInfo.BDateCode,
+        type: dayInfo.Type,
+        date: localYmd(dayInfo.GDate),
+      }));
+    expect(expected.filter((day) => day.type === "HS")).toHaveLength(9);
+    expect(expected.filter((day) => day.type === "HO").map((day) => day.name)).toEqual([
+      "Day of the Covenant",
+      "Ascension of `Abdu'l-Bahá",
+    ]);
+
+    function selectSet(values, workSuspended) {
+      vmContext.document.querySelectorAll(".exportOptionList input").forEach((input) => {
+        input.checked = values.includes(input.value);
+        input.dispatchEvent(new vmContext.Event("change", { bubbles: true }));
+      });
+      const filter = vmContext.document.getElementById("exporterWorkSuspended");
+      filter.checked = workSuspended;
+      filter.dispatchEvent(new vmContext.Event("change", { bubbles: true }));
+    }
+
+    function produce(label) {
+      const before = downloads.length;
+      vmContext.document.getElementById("btnExportFile").click();
+      vmContext.document.getElementById("btnExportTest").click();
+      const file = downloads[before];
+      expect(file.name.endsWith(".ics"), label).toBe(true);
+      const copied = vmContext.document.getElementById("exporterTest").value;
+      expect(unfold(copied).trim(), label).toBe(unfold(file.text).trim());
+      return file;
+    }
+
+    selectSet(["Hd_AllDay", "Feast_AllDay", "Fast_SunriseToSunset"], false);
+    const allDayOff = produce("all-day off");
+    selectSet(["Hd_AllDay", "Feast_AllDay", "Fast_SunriseToSunset"], true);
+    const allDayOn = produce("all-day on");
+    selectSet(["Hd_Start", "Feast_Usual"], false);
+    const timedOff = produce("timed off");
+    selectSet(["Hd_Start", "Feast_Usual"], true);
+    const timedOn = produce("timed on");
+
+    const googleBefore = downloads.length;
+    vmContext.document.getElementById("btnExportGoogle").click();
+    expect(downloads.length).toBe(googleBefore);
+
+    function classify(file) {
+      const events = vevents(file.text);
+      const uids = events.map((event) => event.UID);
+      expect(new Set(uids).size, file.name).toBe(uids.length);
+      const holy = [];
+      const feasts = [];
+      const fasts = [];
+      for (const event of events) {
+        const summary = event.SUMMARY;
+        if (expected.some((day) => day.name === summary)) holy.push(event);
+        else if (summary.startsWith("Feast of ")) feasts.push(event);
+        else fasts.push(event);
+      }
+      return { events, holy, feasts, fasts };
+    }
+
+    function holyList(parsed, dateKey) {
+      return parsed.holy.map((event) => {
+        const known = expected.find((day) => day.name === event.SUMMARY);
+        const raw = event[dateKey] || "";
+        return { name: event.SUMMARY, date: known.date, code: known.code, type: known.type, stamp: raw };
+      });
+    }
+
+    const offDay = classify(allDayOff);
+    const onDay = classify(allDayOn);
+    expect(offDay.holy).toHaveLength(11);
+    expect(onDay.holy).toHaveLength(9);
+    expect(offDay.feasts).toHaveLength(19);
+    expect(onDay.feasts.map((event) => event.UID)).toEqual(offDay.feasts.map((event) => event.UID));
+    expect(offDay.fasts).toHaveLength(19);
+    expect(onDay.fasts.map((event) => event.UID)).toEqual(offDay.fasts.map((event) => event.UID));
+    expect(offDay.events).toHaveLength(11 + 19 + 19);
+    expect(onDay.events).toHaveLength(9 + 19 + 19);
+
+    for (const event of offDay.holy) {
+      const known = expected.find((day) => day.name === event.SUMMARY);
+      expect(event["DTSTART;VALUE=DATE"], known.name).toBe(known.date.replace(/-/g, ""));
+    }
+    expect(onDay.holy.map((event) => event.SUMMARY)).toEqual(expected.filter((day) => day.type === "HS").map((day) => day.name));
+    expect(onDay.holy.map((event) => event.SUMMARY)).not.toContain("Day of the Covenant");
+    expect(onDay.holy.map((event) => event.SUMMARY)).not.toContain("Ascension of `Abdu'l-Bahá");
+    expect(onDay.holy.map((event) => event.SUMMARY)).toEqual(expect.arrayContaining(["Birth of the Báb", "Birth of Bahá'u'lláh"]));
+
+    const offTimed = classify(timedOff);
+    const onTimed = classify(timedOn);
+    expect(offTimed.holy).toHaveLength(11);
+    expect(onTimed.holy).toHaveLength(9);
+    expect(onTimed.feasts.map((event) => `${event.SUMMARY}|${event.DTSTART}|${event.DTEND}`)).toEqual(
+      offTimed.feasts.map((event) => `${event.SUMMARY}|${event.DTSTART}|${event.DTEND}`)
+    );
+    expect(offTimed.fasts).toHaveLength(0);
+    expect(onTimed.fasts).toHaveLength(0);
+
+    const timedByName = Object.fromEntries(offTimed.holy.map((event) => [event.SUMMARY, event]));
+    const checks = vmContext.eval(`(${function expectedTimes() {
+      const format = (date) =>
+        `${date
+          .toJSON()
+          .replace(/[-:]/g, "")
+          .split(".")[0]}Z`;
+      const days = _holyDaysEngine.prepareDateInfos(182).filter((dayInfo) => dayInfo.Type && dayInfo.Type.charAt(0) === "H");
+      return days.map((dayInfo) => {
+        const noon = new Date(dayInfo.GDate.getTime());
+        noon.setHours(12, 0, 0, 0);
+        const di = getDateInfo(noon);
+        let targetTime = dayInfo.Time || "1930";
+        let startTime;
+        if (targetTime === "SS2") {
+          startTime = new Date(di.frag1SunTimes.sunset.getTime());
+          startTime.setHours(startTime.getHours() + 2);
+          const minutes = startTime.getMinutes();
+          startTime.setMinutes(minutes > 30 ? 30 : 0);
+        } else {
+          let adjust = 0;
+          if (targetTime.slice(-1) === "S") {
+            targetTime = targetTime.slice(0, 4);
+            adjust = inStandardTime(di.frag1) ? 0 : 1;
+          }
+          startTime = new Date(di.frag1.getTime());
+          startTime.setHours(+targetTime.slice(0, 2) + adjust);
+          startTime.setMinutes(+targetTime.slice(-2));
+          if (!(di.frag1SunTimes.sunset.getTime() < startTime.getTime())) startTime.setHours(startTime.getHours() + 24);
+        }
+        return { name: getMessage(dayInfo.NameEn), start: format(startTime), end: format(startTime) };
+      });
+    }})()`);
+    for (const check of checks) {
+      expect(timedByName[check.name].DTSTART, check.name).toBe(check.start);
+      expect(timedByName[check.name].DTEND, check.name).toBe(check.end);
+    }
+    for (const event of onTimed.holy) {
+      const match = offTimed.holy.find((other) => other.SUMMARY === event.SUMMARY);
+      expect(event.DTSTART).toBe(match.DTSTART);
+      expect(event.DTEND).toBe(match.DTEND);
+    }
+
+    const outDir = "/opt/cursor/artifacts";
+    const samples = [
+      ["badi-182-filter-off.ics", allDayOff],
+      ["badi-182-filter-on.ics", allDayOn],
+      ["badi-182-filter-off-observation-time.ics", timedOff],
+      ["badi-182-filter-on-observation-time.ics", timedOn],
+    ];
+    if (fs.existsSync(outDir)) {
+      for (const [name, file] of samples) fs.writeFileSync(`${outDir}/${name}`, file.text);
+    }
+    const summary = {
+      allDayOff: holyList(offDay, "DTSTART;VALUE=DATE"),
+      allDayOn: holyList(onDay, "DTSTART;VALUE=DATE"),
+      timedOff: offTimed.holy.map((event) => ({ name: event.SUMMARY, start: event.DTSTART, end: event.DTEND })),
+      feastCount: offDay.feasts.length,
+      fastCount: offDay.fasts.length,
+    };
+    fs.writeFileSync("/tmp/export-holy-day-summary.json", JSON.stringify(summary, null, 2));
+    expect(summary.allDayOn.map((day) => day.code)).toEqual(expected.filter((day) => day.type === "HS").map((day) => day.code));
   });
 });
