@@ -46,12 +46,12 @@
 
     const hdAnchor = dom(".exportOptionList input")
       .filter((i, el) => String(el.value).indexOf("Hd_") === 0)
-      .eq(-1)
+      .eq(0)
       .closest("label")[0];
     if (hdAnchor) {
       hdAnchor.insertAdjacentHTML(
-        "afterend",
-        '<label class="exportFilter"><input type="checkbox" class="exportFilter" id="exporterWorkSuspended" value="WorkSuspended" /><span data-msg="exportOnlyWorkSuspended"></span></label>'
+        "beforebegin",
+        '<label><input type="checkbox" class="exportFilter" id="exporterWorkSuspended" value="WorkSuspended" /><span data-msg="exportOnlyWorkSuspended"></span></label>'
       );
     }
 

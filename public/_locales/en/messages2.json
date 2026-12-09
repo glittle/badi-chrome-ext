@@ -70,8 +70,8 @@
         "message": "Holy Days <em>(11 days)</em>"
     },
     "exportOnlyWorkSuspended": {
-        "message": "Only work-suspended",
-        "description": "Checkbox under the Holy Day export options. When checked, export only the 9 Holy Days on which work is suspended."
+        "message": "Only work-suspended Holy Days",
+        "description": "First checkbox in the Holy Day export options. When checked, export only the 9 Holy Days on which work is suspended."
     },
     "exportOption_Start": {
         "message": "Event at designated observation time or usual meeting time"

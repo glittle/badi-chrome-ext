@@ -88,7 +88,7 @@ describe("events and export controls", () => {
     const messages2 = JSON.parse(fs.readFileSync("public/_locales/en/messages2.json", "utf8"));
     expect(messages.btnPlannerHelperHD1.message).toBe("Holy Days (no work)");
     expect(messages.btnPlannerHelperHD2.message).toBe("All Holy Days");
-    expect(messages2.exportOnlyWorkSuspended.message).toBe("Only work-suspended");
+    expect(messages2.exportOnlyWorkSuspended.message).toBe("Only work-suspended Holy Days");
   });
 });
 
@@ -185,7 +185,7 @@ describe("export page filter", () => {
       this._di = { currentYear: 2026, bYear: 183 };
       this.getFromStorageSyncAsync = async (key, fallback) => (Object.prototype.hasOwnProperty.call(this.__store, key) ? this.__store[key] : fallback);
       this.putInStorageSyncAsync = async (key, value) => { this.__store[key] = value; };
-      this.getMessage = (key) => ({ exportOption_Hd: "Holy Days <em>(11 days)</em>", exportOnlyWorkSuspended: "Only work-suspended" }[key] || key);
+      this.getMessage = (key) => ({ exportOption_Hd: "Holy Days <em>(11 days)</em>", exportOnlyWorkSuspended: "Only work-suspended Holy Days" }[key] || key);
       this.localizeHtml = (host, fn) => {
         const root = typeof host === "string" ? document.querySelector(host) : document;
         root.querySelectorAll("[data-msg]").forEach((el) => {
@@ -214,11 +214,13 @@ describe("export page filter", () => {
 
     const { document } = page.window;
     const values = [...document.querySelectorAll(".exportOptionList input")].map((input) => input.value);
-    const hdStart = values.indexOf("Hd_Start");
-    expect(values[hdStart + 1]).toBe("WorkSuspended");
-    expect(values[hdStart + 2]).toBe("Feast_AllDay");
+    const hdAll = values.indexOf("Hd_AllDay");
+    expect(values[hdAll - 1]).toBe("WorkSuspended");
+    expect(values[hdAll + 1]).toBe("Hd_Sun");
+    expect(values[values.indexOf("Hd_Start") + 1]).toBe("Feast_AllDay");
     expect(document.querySelector("#exporterWorkSuspended").checked).toBe(true);
-    expect(document.querySelector(".exportFilter span").textContent).toBe("Only work-suspended");
+    expect(document.querySelector("#exporterWorkSuspended").closest("label").className).toBe("");
+    expect(document.querySelector("#exporterWorkSuspended + span").textContent).toBe("Only work-suspended Holy Days");
     expect(document.querySelector(".exportHdTitle").textContent).toBe("Holy Days (9 days)");
     expect(document.querySelector('input[value="Hd_AllDay"]').checked).toBe(true);
     expect(page.window.dom('input[value="Hd_AllDay"]').data("num")).toBe(9);
