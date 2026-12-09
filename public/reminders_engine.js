@@ -67,13 +67,21 @@ function RemindersEngine() {
     await removeFromStorageByPrefixLocalAsync(_alarmNamePrefix);
 
     _now = new Date();
-    // _nowDi = getDateInfo(_now);
-    _nowNoon = new Date(_now.getFullYear(), _now.getMonth(), _now.getDate(), 12, 0, 0, 0);
+    const wall = typeof nowInLocation === "function" ? nowInLocation() : _now;
+    // SunCalc reads the civil day from the Date's local fields.
+    _nowNoon = new Date(wall.getFullYear(), wall.getMonth(), wall.getDate(), 12, 0, 0, 0);
     _nowSunTimes = sunCalculator.getTimes(_nowNoon, common.locationLat, common.locationLong);
 
-    _nowMidnight = new Date();
-    _nowMidnight.setHours(24, 0, 0, 0); // midnight coming tonight
-    _nowAlmostMidnight = new Date(_now.getFullYear(), _now.getMonth(), _now.getDate(), 23, 59, 0, 0);
+    if (typeof zonedTime === "function") {
+      const tz = locationTimeZone();
+      _nowNoon = zonedTime(wall.getFullYear(), wall.getMonth(), wall.getDate(), 12, 0, 0, tz);
+      _nowMidnight = zonedTime(wall.getFullYear(), wall.getMonth(), wall.getDate() + 1, 0, 0, 0, tz);
+    } else {
+      _nowMidnight = new Date();
+      _nowMidnight.setHours(24, 0, 0, 0);
+    }
+    // getDateInfo wants a wall-clock reading, including 23:59 at the place.
+    _nowAlmostMidnight = new Date(wall.getFullYear(), wall.getMonth(), wall.getDate(), 23, 59, 0, 0);
 
     // console.log(`processing ${_reminderDefinitions.length} reminder definition(s) at ${_now}`);
 
@@ -143,7 +151,7 @@ function RemindersEngine() {
       triggerDate = _now;
     }
 
-    if (_now.toDateString() !== triggerDate.toDateString() || triggerDate < _now) {
+    if (!stillOnLocationToday(triggerDate)) {
       // desired time for reminderDefinition has already past for today
       return;
     }
@@ -159,7 +167,7 @@ function RemindersEngine() {
   async function addEventAlarmAsync(reminderDefinition, isTest) {
     let triggerDate = determineTriggerTimeToday(reminderDefinition);
 
-    if (_now.toDateString() !== triggerDate.toDateString() || triggerDate < _now) {
+    if (!stillOnLocationToday(triggerDate)) {
       // desired time for reminderDefinition has already past for today
       return;
     }
@@ -191,7 +199,8 @@ function RemindersEngine() {
 
       for (let i = 0; i < days.length; i++) {
         const testEvent = days[i];
-        if (testEvent.GDate < _now) {
+        const eventInstant = typeof instantFromWall === "function" ? instantFromWall(testEvent.GDate) : testEvent.GDate;
+        if (eventInstant < _now) {
           continue;
         }
         if (testEvent.Type === (reminderDefinition.trigger === "feast" ? "M" : "HS")) {
@@ -199,9 +208,19 @@ function RemindersEngine() {
           testDayDi = getDateInfo(holyDayInfo.GDate);
 
           // remember when it should have been shown
-          testDate = new Date(holyDayInfo.GDate.getTime());
-          testDate.setDate(testDate.getDate() + reminderDefinition.delta * reminderDefinition.num);
-          testDate.setHours(triggerDate.getHours(), triggerDate.getMinutes());
+          const shiftDays = reminderDefinition.delta * reminderDefinition.num;
+          const shifted = new Date(holyDayInfo.GDate.getTime());
+          shifted.setDate(shifted.getDate() + shiftDays);
+          const clock = typeof zonedParts === "function" ? zonedParts(triggerDate) : null;
+          const hour = clock ? clock.hour : triggerDate.getHours();
+          const minute = clock ? clock.minute : triggerDate.getMinutes();
+          testDate =
+            typeof zonedTime === "function"
+              ? zonedTime(shifted.getFullYear(), shifted.getMonth(), shifted.getDate(), hour, minute, 0)
+              : shifted;
+          if (typeof zonedTime !== "function") {
+            testDate.setHours(hour, minute);
+          }
 
           reminderInstance.testForTime = testDate.getTime();
           triggerDate = _now;
@@ -432,9 +451,25 @@ function RemindersEngine() {
     d.setTime(d.getTime() + ms * reminderInstance.delta);
   };
 
+  function stillOnLocationToday(triggerDate) {
+    if (!triggerDate || triggerDate < _now) {
+      return false;
+    }
+    if (typeof sameLocationDay === "function") {
+      return sameLocationDay(_now, triggerDate);
+    }
+    return _now.toDateString() === triggerDate.toDateString();
+  }
+
   function determineTriggerTimeToday(reminderDefinition) {
+    const wall = typeof nowInLocation === "function" ? nowInLocation() : new Date();
+    const hour = +reminderDefinition.triggerTimeRaw.substr(0, 2);
+    const minute = +reminderDefinition.triggerTimeRaw.substr(3, 2);
+    if (typeof zonedTime === "function") {
+      return zonedTime(wall.getFullYear(), wall.getMonth(), wall.getDate(), hour, minute, 0);
+    }
     const date = new Date();
-    date.setHours(+reminderDefinition.triggerTimeRaw.substr(0, 2), +reminderDefinition.triggerTimeRaw.substr(3, 2), 0, 0);
+    date.setHours(hour, minute, 0, 0);
     return date;
   }
 

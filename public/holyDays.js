@@ -401,18 +401,15 @@ var HolyDays = function () {
   var getBDate = function (gSourceDate) {
     var sourceDate = new Date(gSourceDate);
     var sunCalcReady = typeof sunCalculator != "undefined";
-    var pmSunset = new Date(sourceDate);
-    if (sunCalcReady) {
-      pmSunset.setHours(12);
-      pmSunset = sunCalculator.getTimes(pmSunset, common.locationLat, common.locationLong).sunset;
-    }
-    //    else {
-    //      console.log('unknown sunset - ' + sunCalcReady + ' ' + latReady);
-    //      pmSunset.setHours(18,30,0,0);
-    //    }
     var afterSunset = false;
-    if (sourceDate.getTime() >= pmSunset.getTime()) {
-      afterSunset = true;
+    if (sunCalcReady) {
+      // sourceDate's local fields are the civil clock at the saved place.
+      // Compare that clock with sunset at the place, not with the computer's noon.
+      var pmSunset = sunCalculator.getTimes(sourceDate, common.locationLat, common.locationLong).sunset;
+      if (pmSunset && typeof pmSunset.getTime === "function" && !isNaN(pmSunset.getTime())) {
+        var sourceInstant = typeof instantFromWall === "function" ? instantFromWall(sourceDate) : sourceDate;
+        afterSunset = sourceInstant.getTime() >= pmSunset.getTime();
+      }
     }
     // strip off the time
     sourceDate.setHours(12, 0, 0, 0, 0);
@@ -2175,14 +2172,29 @@ var HolyDays = function () {
 
 // helpers for holyDays
 function isAfterNawRuz(d) {
-  return d.getTime() >= _holyDaysEngine.getNawRuz(d.getFullYear()).getTime();
+  var nawRuz = _holyDaysEngine.getNawRuz(d.getFullYear());
+  // Both dates are wall-clock readings. Compare the instants of those readings
+  // at the saved place. nawRuz.getTime() alone is noon on the computer's clock.
+  if (typeof instantFromWall === "function") {
+    return instantFromWall(d).getTime() >= instantFromWall(nawRuz).getTime();
+  }
+  return d.getTime() >= nawRuz.getTime();
 }
 function getBadiYear(d) {
   return d.getFullYear() - 1843 - (isAfterNawRuz(d) ? 0 : 1);
 }
 function inStandardTime(d) {
-  var jan = new Date(d.getFullYear(), 0, 1);
-  return jan.getTimezoneOffset() === d.getTimezoneOffset();
+  // January is standard time in the northern hemisphere, which is what the
+  // holy-day "standard time" offset has always been compared against.
+  if (typeof zonedTime === "function" && typeof zoneOffsetMinutes === "function") {
+    var tz = locationTimeZone();
+    var year = d.getFullYear();
+    var jan = zonedTime(year, 0, 1, 12, 0, 0, tz);
+    var then = zonedTime(year, d.getMonth(), d.getDate(), 12, 0, 0, tz);
+    return zoneOffsetMinutes(jan, tz) === zoneOffsetMinutes(then, tz);
+  }
+  var janLocal = new Date(d.getFullYear(), 0, 1);
+  return janLocal.getTimezoneOffset() === d.getTimezoneOffset();
 }
 
 function copyAndAddDays(oldDate, daysOffset) {

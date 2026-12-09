@@ -624,8 +624,14 @@
   }
 
   function determineTriggerTimeToday(reminderDefinition) {
+    const wall = typeof nowInLocation === "function" ? nowInLocation() : new Date();
+    const hour = +reminderDefinition.triggerTimeRaw.substr(0, 2);
+    const minute = +reminderDefinition.triggerTimeRaw.substr(3, 2);
+    if (typeof zonedTime === "function") {
+      return zonedTime(wall.getFullYear(), wall.getMonth(), wall.getDate(), hour, minute, 0);
+    }
     const date = new Date();
-    date.setHours(reminderDefinition.triggerTimeRaw.substr(0, 2), reminderDefinition.triggerTimeRaw.substr(3, 2), 0, 0);
+    date.setHours(hour, minute, 0, 0);
     return date;
   }
 
