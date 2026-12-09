@@ -92,6 +92,9 @@ const CalGreg = (di, host) => {
     const gMonth = _di.frag2Month;
     //    console.log(_yearShown + ' ' + gYear + ' ' + gMonth);
 
+    // The control lives in the open month's header. Pull it out before the
+    // calendar markup is replaced, or that wipe removes it.
+    parkWeekStart();
     _calendarDiv.html("");
 
     for (let m = 0; m < 12; m++) {
@@ -108,6 +111,7 @@ const CalGreg = (di, host) => {
 
     _calendarDiv.find(".month").hide();
     month.show();
+    placeWeekStart(month);
     return;
     //
     //    const  monthTop = month.position().top - 50; // move a bit higher
@@ -358,14 +362,32 @@ const CalGreg = (di, host) => {
     // tried to use real caption, but gets messed on on some print pages
     const html = [
       "<div class=month id=m{0}>".filledWith(focusMonth),
+      "<div class=monthHead><div class=monthTitles>",
       "<div class=caption>{gMonthName} {gYear} <span>({bMonths})</span></div>".filledWith(monthTitleInfo),
       "<div class=placeName>{0}</div>".filledWith(common.locationName),
+      "</div></div>",
       "{^0}".filledWith("<div class=colName><div>{gDayName}</div><div class=weekDay>{arDayName}</div></div>".filledWithEach(dayHeaders)),
       "{^0}".filledWith(weeks.join("\n")),
       "</div>",
     ];
 
     _calendarDiv.append(html.join("\n"));
+  }
+
+  // One control for the page. It is parked on #pageCalGreg while the year
+  // is rebuilt, then placed in the open month's header row.
+  function parkWeekStart() {
+    const holder = document.getElementById("weekStartHolder");
+    const page = document.getElementById("pageCalGreg");
+    if (!holder || !page || holder.parentElement === page) return;
+    page.insertBefore(holder, page.firstChild);
+  }
+
+  function placeWeekStart(month) {
+    const holder = document.getElementById("weekStartHolder");
+    const head = month && month[0] && month[0].querySelector(".monthHead");
+    if (!holder || !head || holder.parentElement === head) return;
+    head.appendChild(holder);
   }
 
   preparePage();

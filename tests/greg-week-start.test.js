@@ -40,7 +40,10 @@ const EXPECTED_HEADERS = {
 
 function boot() {
   const html = `<!DOCTYPE html><html><body>
-    <div id="pageCalGreg"><div class="calendar"></div></div>
+    <div id="pageCalGreg">
+      <div id="weekStartHolder" class="NoPrint"><label for="weekStart"></label><select id="weekStart"></select></div>
+      <div class="calendar"></div>
+    </div>
   </body></html>`;
   const page = new JSDOM(html, { url: "https://badi.test/popup.html", runScripts: "dangerously" });
   const { window } = page;
@@ -276,6 +279,20 @@ describe("Gregorian calendar week columns", () => {
 
     // Naw-Rúz and the other March holy days still mark a cell.
     expect(monthEl(window, 2).querySelector(".hdDayHS, .hdDayHO")).toBeTruthy();
+  });
+
+  it("puts the week-start control on the open month header, beside the title and place", () => {
+    show("6");
+    const open = monthEl(window, 0);
+    const head = open.querySelector(".monthHead");
+    expect(head.querySelector("#weekStartHolder")).toBeTruthy();
+    expect(head.querySelector(".monthTitles .caption").textContent).toContain("January 2026");
+    expect(head.querySelector(".monthTitles .placeName").textContent).toBe("Haifa");
+    expect(monthEl(window, 5).querySelector("#weekStartHolder")).toBeNull();
+
+    show("1");
+    expect(monthEl(window, 0).querySelector(".monthHead > #weekStartHolder")).toBeTruthy();
+    expect(window.document.querySelectorAll("#weekStartHolder").length).toBe(1);
   });
 
   it("rebuilds the open year when the week start changes, and an unknown value stays Saturday", () => {

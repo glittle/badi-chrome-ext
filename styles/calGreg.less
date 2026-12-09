@@ -54,10 +54,13 @@
 }
 
 
-// Same top-right dropdown as #eventStartHolder on the Events page.
+// Same select as #eventStartHolder. The popup moves this into the open
+// month's header row: title and place on the left, this control on the right.
 #weekStartHolder {
-  float: right;
-  margin: 0 0 10px 0;
+  flex: 0 0 auto;
+  margin: 0;
+  margin-inline-start: auto;
+  white-space: nowrap;
 
   select {
     font-size: 85%;
@@ -67,7 +70,6 @@
 #pageCalGreg {
 
   .calendar {
-    clear: both;
     margin: 5px auto;
     width: fit-content;
     // max-height: 497px;
@@ -115,11 +117,29 @@
     width: calc(7 * (@cellWidth + 4px));
 
     //margin: 0 0 50px 2px;
-    .caption {
+    .monthHead {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 12px;
       width: 100%;
+      box-sizing: border-box;
+      margin: 0 0 3px;
+      text-align: start;
+    }
+
+    .monthTitles {
+      flex: 1 1 auto;
+      min-width: 0;
+      text-align: start;
+    }
+
+    .caption {
+      width: auto;
       font-size: 1.2em;
       font-weight: bold;
-      text-align: center;
+      text-align: start;
+      line-height: 1.2;
 
       span {
         font-weight: normal;
@@ -130,9 +150,10 @@
 
     .placeName {
       font-size: .8em;
-      padding-bottom: 3px;
-      width: 100%;
-      text-align: center;
+      padding-bottom: 0;
+      width: auto;
+      text-align: start;
+      line-height: 1.2;
     }
 
     .colName {
