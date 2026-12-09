@@ -54,9 +54,20 @@
 }
 
 
+// Same top-right dropdown as #eventStartHolder on the Events page.
+#weekStartHolder {
+  float: right;
+  margin: 0 0 10px 0;
+
+  select {
+    font-size: 85%;
+  }
+}
+
 #pageCalGreg {
 
   .calendar {
+    clear: both;
     margin: 5px auto;
     width: fit-content;
     // max-height: 497px;
@@ -496,6 +507,10 @@
 @media print {
   @page {
     margin: 15mm 15mm;
+  }
+
+  #weekStartHolder {
+    display: none !important;
   }
 
   #pageCalGreg {

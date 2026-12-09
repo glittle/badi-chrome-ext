@@ -1,5 +1,6 @@
 const CalGreg = (di, host) => {
   let _yearShown = null;
+  let _weekStartShown = null;
   const _specialDays = {};
   let _scrollToMonth = -1;
   const _calendarDiv = dom("#pageCalGreg .calendar");
@@ -62,7 +63,8 @@ const CalGreg = (di, host) => {
     //  }
     //}
 
-    if (newDi.frag2Year !== _yearShown) {
+    const weekStart = normalizeWeekStart(common.weekStart);
+    if (newDi.frag2Year !== _yearShown || weekStart !== _weekStartShown) {
       buildCalendar();
     }
     highlightTargetDay(newDi);
@@ -85,6 +87,7 @@ const CalGreg = (di, host) => {
   function buildCalendar() {
     const gYear = _di.frag2Year;
     _yearShown = gYear;
+    _weekStartShown = normalizeWeekStart(common.weekStart);
 
     const gMonth = _di.frag2Month;
     //    console.log(_yearShown + ' ' + gYear + ' ' + gMonth);
@@ -137,11 +140,13 @@ const CalGreg = (di, host) => {
     const focusMonth = gMonth;
     const focusDate = new Date(gYear, gMonth, gDay);
 
-    // move to saturday
+    // Move back to the chosen week start (Saturday unless the user picked another).
+    const weekStartsOn = Number(normalizeWeekStart(common.weekStart));
     let gDate = new Date(focusDate.getTime());
     let dow = gDate.getDay();
-    if (dow !== 6) {
-      gDate.setDate(gDate.getDate() - 1 - dow);
+    const daysBack = (dow - weekStartsOn + 7) % 7;
+    if (daysBack !== 0) {
+      gDate.setDate(gDate.getDate() - daysBack);
       gYear = gDate.getFullYear();
       gMonth = gDate.getMonth();
       gDay = gDate.getDate();
@@ -167,7 +172,7 @@ const CalGreg = (di, host) => {
       if (gDate.getDate() !== desiredDay && gMonth !== focusMonth) {
         inFinalWeek = true;
       }
-      if (dow === 6) {
+      if (dow === weekStartsOn) {
         if (week.length > 1) {
           week.push("</tr>");
           weeks.push(week.join(""));
@@ -334,10 +339,13 @@ const CalGreg = (di, host) => {
 
     const dayHeaders = [];
     for (let d = 0; d < 7; d++) {
+      const jsDow = (weekStartsOn + d) % 7;
+      // Badíʿ weekday names are 1-based from Saturday (Jalál).
+      const badiWeekday = 1 + ((jsDow + 1) % 7);
       dayHeaders.push({
-        gDayName: gWeekdayShort[d === 0 ? 6 : d - 1],
-        mDayName: bWeekdayNameSec[d + 1], //<div>{mDayName}</div>
-        arDayName: bWeekdayNamePri[d + 1],
+        gDayName: gWeekdayShort[jsDow],
+        mDayName: bWeekdayNameSec[badiWeekday], //<div>{mDayName}</div>
+        arDayName: bWeekdayNamePri[badiWeekday],
       });
     }
 
@@ -366,6 +374,7 @@ const CalGreg = (di, host) => {
     showCalendar: showCalendar,
     resetPageForLanguageChange: () => {
       _yearShown = -1;
+      _weekStartShown = null;
     },
     di: _di,
     scrollToMonth: scrollToMonth,

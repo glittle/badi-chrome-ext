@@ -377,6 +377,22 @@
     "webstore": {
         "message": "ویب سٹور"
     },
+    "weekStartMonday": {
+        "message": "پیر",
+        "description": "Gregorian calendar week starts on Monday"
+    },
+    "weekStartOption": {
+        "message": "Week starts: ",
+        "description": "Label for the week-start dropdown on the Gregorian calendar. The trailing space is intentional."
+    },
+    "weekStartSaturday": {
+        "message": "ہفتہ",
+        "description": "Gregorian calendar week starts on Saturday. This is the default."
+    },
+    "weekStartSunday": {
+        "message": "اتوار",
+        "description": "Gregorian calendar week starts on Sunday"
+    },
     "weekDayNames": {
         "message": "ہفتے کے دنوں کے نام",
         "description": "on List page - table caption"
