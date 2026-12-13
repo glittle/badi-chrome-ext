@@ -263,6 +263,14 @@ body.inTab {
   }
 }
 
+@media screen {
+  body.inTab #pageCal1 .months {
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+  }
+}
+
 @media print {
   body[data-pageid="pageCal1"] {
     #otherPageTitle {

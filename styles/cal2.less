@@ -483,6 +483,16 @@ body[data-pageid=pageCal2] {
 }
 
 @media screen {
+    // The month row is wider than a narrow tab. Scroll it here so the page
+    // itself does not grow a horizontal scrollbar. Print keeps overflow: unset.
+    body.inTab[data-pageid="pageCal2"] #pageCal2 .calendar {
+        overflow-x: auto;
+        max-width: 100%;
+        min-width: 0;
+    }
+}
+
+@media screen {
     #pageCal2:not(.forPrint) {
         .dayCell {
             cursor: pointer;

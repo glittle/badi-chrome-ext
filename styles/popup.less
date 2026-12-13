@@ -46,7 +46,8 @@ body {
     background: var(--bg);
 
     #mainBody {
-      width: 100%; // override
+      // auto (not 100%) so the 16px side margins stay inside the viewport.
+      width: auto;
       max-width: 1120px;
       margin: 16px auto 24px;
       padding: 12px 16px 16px;
@@ -1104,57 +1105,79 @@ div.selectPages {
   }
 }
 
-// Popup: the chip stays 20×18. The name is drawn to the left, over the page.
+// Collapsed rail: a 20×18 chip. The name is drawn beside it, over the page.
 // A clear sheet under the names keeps :hover while the pointer crosses the gaps.
-body:not(.inTab) .selectPages .buttons {
-  position: relative;
+// The popup always uses this. A full tab uses it below 1040px (see the media
+// query further down) and the always-open labels at that width and above.
+.collapsedSideMenu() {
+  .selectPages .buttons {
+    position: relative;
+  }
+
+  .selectPages .buttons::before {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    inset-inline-end: 0;
+    top: 0;
+    bottom: 0;
+    width: 16em;
+    pointer-events: none;
+  }
+
+  .selectPages .buttons:hover::before,
+  .selectPages .buttons.fakeHover::before {
+    pointer-events: auto;
+  }
+
+  // Choosing a page, or Escape, adds menuDismissed until the pointer leaves,
+  // so the overlay does not stay open under the cursor.
+  .selectPages .buttons.menuDismissed::before,
+  .selectPages .buttons.menuDismissed:hover::before,
+  .selectPages .buttons.menuDismissed.fakeHover::before {
+    pointer-events: none;
+  }
+
+  .selectPages .buttons button {
+    z-index: 1;
+  }
+
+  .selectPages .buttons button .tabName {
+    position: absolute;
+    inset-inline-end: 100%;
+    top: 0;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    padding: 0 6px;
+    background-color: var(--rail);
+    border-start-start-radius: 2px;
+    border-end-start-radius: 2px;
+    visibility: hidden;
+  }
+
+  .selectPages .buttons:hover .tabName,
+  .selectPages .buttons.fakeHover .tabName {
+    visibility: visible;
+  }
+
+  .selectPages .buttons.menuDismissed .tabName,
+  .selectPages .buttons.menuDismissed:hover .tabName,
+  .selectPages .buttons.menuDismissed.fakeHover .tabName {
+    visibility: hidden;
+  }
+
+  .selectPages .buttons button:hover .tabName {
+    background-color: var(--rail-hover);
+  }
+
+  .selectPages .buttons button.showing .tabName {
+    background-color: var(--rail-active);
+  }
 }
 
-body:not(.inTab) .selectPages .buttons::before {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  inset-inline-end: 0;
-  top: 0;
-  bottom: 0;
-  width: 16em;
-  pointer-events: none;
-}
-
-body:not(.inTab) .selectPages .buttons:hover::before,
-body:not(.inTab) .selectPages .buttons.fakeHover::before {
-  pointer-events: auto;
-}
-
-body:not(.inTab) .selectPages .buttons button {
-  z-index: 1;
-}
-
-body:not(.inTab) .selectPages .buttons button .tabName {
-  position: absolute;
-  inset-inline-end: 100%;
-  top: 0;
-  height: 18px;
-  display: flex;
-  align-items: center;
-  padding: 0 6px;
-  background-color: var(--rail);
-  border-start-start-radius: 2px;
-  border-end-start-radius: 2px;
-  visibility: hidden;
-}
-
-body:not(.inTab) .selectPages .buttons:hover .tabName,
-body:not(.inTab) .selectPages .buttons.fakeHover .tabName {
-  visibility: visible;
-}
-
-body:not(.inTab) .selectPages .buttons button:hover .tabName {
-  background-color: var(--rail-hover);
-}
-
-body:not(.inTab) .selectPages .buttons button.showing .tabName {
-  background-color: var(--rail-active);
+body:not(.inTab) {
+  .collapsedSideMenu();
 }
 
 .selectPages .buttons button.showing {
@@ -2158,7 +2181,7 @@ body[data-pageid="pageSetup"] {
 }
 
 body.inTab {
-  // Opened in a tab: names stay open. Each one is only as wide as its label.
+  // Opened in a tab. Page rows fill the space beside the rail at every width.
   #pageDay,
   #pageEvents,
   #pageFast,
@@ -2184,35 +2207,276 @@ body.inTab {
     justify-content: flex-end;
   }
 
-  div.selectPages {
+  .mainMiddle {
+    container-type: inline-size;
+    container-name: badiMiddle;
+  }
+}
+
+// Wide tab: names stay open. Each one is only as wide as its label.
+// 1040px fits those labels (~190px) beside a month grid (~750px) and the
+// card's margin and padding. 900px is below this, so the rail collapses.
+@media screen and (min-width: 1040px) {
+  body.inTab {
+    div.selectPages {
+      width: max-content;
+      min-width: 0;
+      flex: 0 0 auto;
+    }
+
+    .selectPages .buttons,
+    .selectPages .buttons:hover,
+    .selectPages .buttons.fakeHover {
+      width: max-content;
+      align-items: flex-start;
+    }
+
+    .selectPages .buttons button,
+    .selectPages .buttons button.showing,
+    .selectPages .buttons:hover button,
+    .selectPages .buttons.fakeHover button {
+      width: max-content;
+      height: auto;
+      min-height: 18px;
+      padding: 2px 8px 2px 4px;
+      gap: 4px;
+      border-radius: 2px;
+    }
+
+    .selectPages .buttons button.showing,
+    .selectPages .buttons:hover button.showing {
+      margin-inline-start: -3px;
+      padding-inline-start: 7px;
+    }
+  }
+}
+
+// Narrow tab: same overlay rail as the popup. Resizing across 1040px swaps
+// these rules with the block above; neither one leaves the labels stuck open.
+@media screen and (max-width: 1039px) {
+  body.inTab {
+    .collapsedSideMenu();
+
+    div.selectPages {
+      width: 20px;
+      min-width: 20px;
+      flex: 0 0 20px;
+    }
+
+    .selectPages .buttons,
+    .selectPages .buttons:hover,
+    .selectPages .buttons.fakeHover {
+      width: 20px;
+    }
+
+    .selectPages .buttons button,
+    .selectPages .buttons button.showing,
+    .selectPages .buttons:hover button,
+    .selectPages .buttons.fakeHover button {
+      width: 20px;
+      height: 18px;
+      min-height: 0;
+      padding: 0;
+      gap: 0;
+    }
+  }
+}
+
+@media screen {
+  body.inTab {
+    #fastList,
+    #pageLists {
+      max-width: 100%;
+      min-width: 0;
+      overflow-x: auto;
+    }
+
+    #pageLists {
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    #pageExporter #exporterTest {
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+  }
+}
+
+// The row is narrower than two columns, or a table is wider than the page.
+@container badiMiddle (max-width: 780px) {
+  #pageEvents,
+  #pageFast,
+  #pageLists,
+  #pageReminders,
+  #pageExporter,
+  #pageSetup,
+  #pagePlanner,
+  #pageDay {
+    justify-content: flex-start;
+  }
+
+  #eventStartHolder {
+    float: none;
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    max-width: 100%;
+    white-space: normal;
+    background: var(--surface);
+  }
+
+  #includeWhat {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 12px;
+    margin-inline-end: 0;
+    white-space: normal;
+  }
+
+  #pageEvents #specialLists {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  #specialListsTable,
+  #fastListTable {
     width: max-content;
+    min-width: 100%;
+  }
+
+  #specialListsTable th,
+  #specialListsTable td,
+  #fastListTable th,
+  #fastListTable td {
+    white-space: nowrap;
+  }
+
+  #specialListsTable td.name {
+    white-space: normal;
+    max-width: 16em;
+  }
+
+  #pageEvents {
+    overflow-x: hidden;
+  }
+}
+
+@container badiMiddle (max-width: 560px) {
+  #pageDay,
+  #pageReminders,
+  #pageExporter,
+  #pageSetup,
+  #pagePlanner,
+  #pageCustom {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  #pageDay > div,
+  #pageDay #samples,
+  #pagePlanner > div,
+  #pageReminders > div,
+  #pageExporter > div,
+  #pageSetup > div {
+    flex: 1 1 100%;
     min-width: 0;
-    flex: 0 0 auto;
+    max-width: 100%;
+    box-sizing: border-box;
   }
 
-  .selectPages .buttons,
-  .selectPages .buttons:hover,
-  .selectPages .buttons.fakeHover {
-    width: max-content;
-    align-items: flex-start;
+  #pageCustom {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .selectPages .buttons button,
-  .selectPages .buttons button.showing,
-  .selectPages .buttons:hover button,
-  .selectPages .buttons.fakeHover button {
-    width: max-content;
-    height: auto;
-    min-height: 18px;
-    padding: 2px 8px 2px 4px;
-    gap: 4px;
-    border-radius: 2px;
+  #pageSetup {
+    h3.setupPlace > span:first-child,
+    .locationManualNote,
+    div.setupPlace label {
+      white-space: normal;
+    }
+
+    #setupLang {
+      max-width: 100%;
+    }
   }
 
-  .selectPages .buttons button.showing,
-  .selectPages .buttons:hover button.showing {
-    margin-inline-start: -3px;
-    padding-inline-start: 7px;
+  .plannerWhatHelpers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+}
+
+@media screen and (max-width: 860px) {
+  body.inTab {
+    .mainTop {
+      flex-wrap: wrap;
+      align-items: flex-start;
+      row-gap: 6px;
+    }
+
+    #show,
+    #showUpcoming,
+    #yearSelector,
+    #specialDaysTitle,
+    #otherPageTitle {
+      flex: 1 1 100%;
+      max-width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+    }
+
+    #show {
+      white-space: normal;
+      padding-right: 0;
+      overflow: visible;
+      text-align: start;
+    }
+
+    #showUpcoming {
+      overflow-x: auto;
+    }
+
+    #upcoming td {
+      white-space: normal;
+    }
+
+    #specialDaysTitle {
+      margin: 0;
+    }
+  }
+}
+
+@media screen and (max-width: 640px) {
+  body.inTab {
+    .iconArea {
+      white-space: normal;
+      flex-wrap: wrap;
+      row-gap: 4px;
+      column-gap: 8px;
+      justify-content: flex-start;
+      min-height: 0;
+      overflow-x: auto;
+    }
+
+    #tips,
+    #shortcutKeys,
+    #btnOpen,
+    #btnPrint {
+      position: static;
+      transform: none;
+      inset: auto;
+    }
+
+    #tips span {
+      margin-right: 12px;
+    }
+
+    #shortcutKeys {
+      margin-inline-start: 8px;
+    }
   }
 }
 
