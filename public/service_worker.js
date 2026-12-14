@@ -33,6 +33,8 @@ if (typeof importScripts === "function") {
   // console.log("Loaded utc");
   importScripts("third-party/timezone.js");
   // console.log("Loaded timezone");
+  importScripts("third-party/tz-lookup.js");
+  importScripts("location-time.js");
 
   importScripts("suncalc.js");
   // console.log("Loaded suncalc");
@@ -210,6 +212,12 @@ browser.runtime.onMessage.addListener((request, sender, sendResponse) => {
         common.locationName = await getFromStorageLocalAsync(localStorageKey.locationName);
         common.locationNameKnown = await getFromStorageLocalAsync(localStorageKey.locationNameKnown);
         common.locationManual = await getFromStorageLocalAsync(localStorageKey.locationManual, false);
+        common.locationTimeZone = await getFromStorageLocalAsync(localStorageKey.locationTimeZone, "");
+        if (typeof isValidTimeZone === "function" && isValidTimeZone(common.locationTimeZone)) {
+          common.locationTimeZoneFor = `${+common.locationLat},${+common.locationLong}`;
+        } else if (typeof assignLocationTimeZone === "function") {
+          assignLocationTimeZone();
+        }
         _knownDateInfos = {};
         await refreshDateInfoAndShowAsync(true);
         sendResponse({ ok: true });
@@ -264,7 +272,7 @@ browser.runtime.onMessageExternal.addListener(
       case "getInfo": {
         // layout, targetDay
         // can adjust per layout
-        const di = getDateInfo(new Date(payload.targetDay));
+        const di = getDateInfo(civilDateFromOutside(payload.targetDay));
         // const holyDay = $ .grep_holyDays.prepareDateInfos(di.bYear), (el, i) => el.Type.substring(0, 1) === "H" && el.BDateCode === di.bDateCode);
         const holyDay = _holyDaysEngine.prepareDateInfos(di.bYear).filter((el) => el.Type.substring(0, 1) === "H" && el.BDateCode === di.bDateCode);
         const holyDayName = holyDay.length > 0 ? getMessage(holyDay[0].NameEn) : null;
@@ -318,8 +326,7 @@ browser.alarms.onAlarm.addListener((alarm) => {
   // Handle periodic refresh
   else if (alarm.name === "periodic_refresh") {
     // Check if the date has changed since the last refresh
-    const currentDate = new Date();
-    const currentDateInfo = getDateInfo(currentDate, true);
+    const currentDateInfo = getDateInfo(wallNow(), true);
     
     // Compare with the last known date info
     if (_initialDiStamp && _initialDiStamp.stamp !== currentDateInfo.stamp) {

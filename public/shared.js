@@ -124,6 +124,7 @@ var localStorageKey = {
   locationNameKnown: "locationNameKnown",
   locationLong: "locationLong",
   locationManual: "locationManual",
+  locationTimeZone: "locationTimeZone",
   reminderDefinitions: "reminderDefinitions",
   updateVersion: "updateVersion",
 };
@@ -227,6 +228,15 @@ async function prepareForBackgroundAndPopupAsync() {
   common.locationNameKnown = await getFromStorageLocalAsync(localStorageKey.locationNameKnown);
   // True when the user typed the coordinates. Automatic geolocation must not replace them.
   common.locationManual = await getFromStorageLocalAsync(localStorageKey.locationManual, false);
+  // Older installs saved coordinates and no zone. Derive it, and keep a stored
+  // zone only while it still belongs to these coordinates.
+  common.locationTimeZone = await getFromStorageLocalAsync(localStorageKey.locationTimeZone, "");
+  if (typeof isValidTimeZone === "function" && isValidTimeZone(common.locationTimeZone)) {
+    common.locationTimeZoneFor = `${+common.locationLat},${+common.locationLong}`;
+  } else if (typeof assignLocationTimeZone === "function") {
+    assignLocationTimeZone();
+    await putInStorageLocalAsync(localStorageKey.locationTimeZone, common.locationTimeZone);
+  }
   // The stored name belongs to the language that was current when it was saved.
   // Seed once, so a later language change does not file that name under the new language.
   seedLocationNameCacheFromStorage();
@@ -315,7 +325,7 @@ async function prepareSharedForPopup() {
     .attr("lang", common.languageCode)
     .attr("dir", common.languageDir);
 
-  _initialDiStamp = getDateInfo(new Date(), true);
+  _initialDiStamp = getDateInfo(wallNow(), true);
 
   await recallFocusAndSettingsAsync();
 
@@ -808,8 +818,35 @@ function getToolTipMessageTemplate(lineNum) {
   return "";
 }
 
+function wallNow() {
+  return typeof nowInLocation === "function" ? nowInLocation() : new Date();
+}
+
+function locationClockLabel(instant) {
+  const when = instant || new Date();
+  if (typeof zonedParts === "function") {
+    const parts = zonedParts(when);
+    return `${`0${parts.hour}`.slice(-2)}:${`0${parts.minute}`.slice(-2)}`;
+  }
+  return `${`0${when.getHours()}`.slice(-2)}:${`0${when.getMinutes()}`.slice(-2)}`;
+}
+
+// A value from outside (a timestamp, or a string for `new Date`) names an
+// instant. A date-only string names that civil day at the saved place.
+function civilDateFromOutside(value) {
+  if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    const parts = value.split("-");
+    return new Date(+parts[0], +parts[1] - 1, +parts[2], 12, 0, 0);
+  }
+  const instant = value instanceof Date ? value : new Date(value);
+  if (typeof wallFromInstant === "function" && !Number.isNaN(instant.getTime())) {
+    return wallFromInstant(instant);
+  }
+  return instant;
+}
+
 function showIcon() {
-  const dateInfo = getDateInfo(new Date());
+  const dateInfo = getDateInfo(wallNow());
   const tipLines = [];
   tipLines.push(common.formatToolTip1.filledWith(dateInfo));
   tipLines.push(common.formatToolTip2.filledWith(dateInfo));
@@ -929,16 +966,11 @@ function determineDaysAway(di, moment1, moment2, sameDay) {
   return getMessage(days === 1 ? "1day" : "otherDays").filledWith(days);
 }
 
-function getTimeDisplay(d, use24) {
-  if (!d || typeof d.getTime !== "function" || Number.isNaN(d.getTime())) {
-    return "";
-  }
+function formatHoursMinutes(hours24, minutes, use24) {
   const hoursType = use24HourClock || use24 === 24 ? 24 : 0;
   const show24Hour = hoursType === 24;
-  const hours24 = d.getHours();
   const pm = hours24 >= 12;
   const hours = show24Hour ? hours24 : hours24 > 12 ? hours24 - 12 : hours24 === 0 ? 12 : hours24;
-  const minutes = d.getMinutes();
   let time = `${hours}:${`0${minutes}`.slice(-2)}`;
   if (!show24Hour) {
     if (hours24 === 12 && minutes === 0) {
@@ -953,6 +985,18 @@ function getTimeDisplay(d, use24) {
     }
   }
   return time;
+}
+
+function getTimeDisplay(d, use24) {
+  if (!d || typeof d.getTime !== "function" || Number.isNaN(d.getTime())) {
+    return "";
+  }
+  // Sun times are absolute instants. Show the clock at the saved place.
+  if (typeof zonedParts === "function") {
+    const parts = zonedParts(d, locationTimeZone());
+    return formatHoursMinutes(parts.hour, parts.minute, use24);
+  }
+  return formatHoursMinutes(d.getHours(), d.getMinutes(), use24);
 }
 
 // Names already looked up this session, keyed by coordinates and language.
@@ -1185,6 +1229,9 @@ async function persistLocationAsync() {
   await putInStorageLocalAsync(localStorageKey.locationKnown, common.locationKnown);
   await putInStorageLocalAsync(localStorageKey.locationNameKnown, common.locationNameKnown);
   await putInStorageLocalAsync(localStorageKey.locationName, common.locationName);
+  if (common.locationTimeZone) {
+    await putInStorageLocalAsync(localStorageKey.locationTimeZone, common.locationTimeZone);
+  }
 }
 
 async function setLocationAsync(position) {
@@ -1213,6 +1260,9 @@ async function setLocationAsync(position) {
   common.locationKnown = true;
   common.locationNameKnown = false;
   common.locationName = getMessage("browserActionTitle"); // temp until we get it
+  if (typeof assignLocationTimeZone === "function") {
+    assignLocationTimeZone();
+  }
   _knownDateInfos = {};
 
   await persistLocationAsync();
@@ -1241,6 +1291,9 @@ async function noLocationAsync(err) {
   common.locationKnown = false;
   common.locationNameKnown = false;
   common.locationName = getMessage("noLocationAvailable");
+  if (typeof assignLocationTimeZone === "function") {
+    assignLocationTimeZone();
+  }
   _knownDateInfos = {};
 
   console.warn(err);
@@ -1263,8 +1316,8 @@ async function recallFocusAndSettingsAsync() {
   const focusTimeAsOf = new Date(storedAsOf);
   let timeSet = false;
 
-  const now = new Date();
-  if (now - focusTimeAsOf < common.rememberFocusTimeMinutes * 60000) {
+  const now = wallNow();
+  if (Date.now() - focusTimeAsOf < common.rememberFocusTimeMinutes * 60000) {
     const focusPage = common.focusPage;
     if (focusPage && typeof _currentPageId !== "undefined") {
       _currentPageId = focusPage;
@@ -1291,7 +1344,7 @@ async function recallFocusAndSettingsAsync() {
     putInStorageLocalAsync(localStorageKey.focusPage, null);
   }
   if (!timeSet) {
-    setFocusTime(new Date());
+    setFocusTime(wallNow());
   }
 }
 
@@ -1328,7 +1381,7 @@ function highlightElements(elements, duration) {
 async function refreshDateInfoAndShowAsync(resetToNow) {
   // also called from alarm, to update to the next day
   if (resetToNow) {
-    setFocusTime(new Date());
+    setFocusTime(wallNow());
   } else {
     // will reset to now after a few minutes
     await recallFocusAndSettingsAsync();
@@ -1359,12 +1412,15 @@ function setAlarmForNextRefresh(currentTime, sunset, inEvening) {
   // Validate inputs first
   if (!currentTime || !(currentTime instanceof Date)) {
     console.warn("Invalid currentTime provided to setAlarmForNextRefresh:", currentTime);
-    currentTime = new Date(); // Use current time as fallback
+    currentTime = wallNow();
   }
 
   if (inEvening) {
-    // in eve, after sunset, so update after midnight
-    const midnight = new Date(currentTime.getFullYear(), currentTime.getMonth(), currentTime.getDate() + 1).getTime();
+    // in eve, after sunset, so update after midnight at the saved place
+    const midnight =
+      typeof zonedTime === "function"
+        ? zonedTime(currentTime.getFullYear(), currentTime.getMonth(), currentTime.getDate() + 1, 0, 0, 0, locationTimeZone()).getTime()
+        : new Date(currentTime.getFullYear(), currentTime.getMonth(), currentTime.getDate() + 1).getTime();
     whenTime = midnight + 1000; // to be safe, set at least 1 second after midnight
     alarmName = _refreshPrefix + "midnight";
   } else {
@@ -1372,13 +1428,20 @@ function setAlarmForNextRefresh(currentTime, sunset, inEvening) {
     // Check if sunset is valid
     if (!sunset || !(sunset instanceof Date) || isNaN(sunset.getTime())) {
       console.warn("Invalid sunset time:", sunset);
-      // Calculate a fallback sunset time (approximately 6 PM)
-      const fallbackSunset = new Date(currentTime);
-      fallbackSunset.setHours(18, 0, 0, 0);
-
-      // If fallback is in the past, use tomorrow
-      if (fallbackSunset < currentTime) {
-        fallbackSunset.setDate(fallbackSunset.getDate() + 1);
+      // Calculate a fallback sunset time (approximately 6 PM at the saved place)
+      let fallbackSunset;
+      if (typeof zonedTime === "function") {
+        const tz = locationTimeZone();
+        fallbackSunset = zonedTime(currentTime.getFullYear(), currentTime.getMonth(), currentTime.getDate(), 18, 0, 0, tz);
+        if (fallbackSunset.getTime() < Date.now()) {
+          fallbackSunset = zonedTime(currentTime.getFullYear(), currentTime.getMonth(), currentTime.getDate() + 1, 18, 0, 0, tz);
+        }
+      } else {
+        fallbackSunset = new Date(currentTime);
+        fallbackSunset.setHours(18, 0, 0, 0);
+        if (fallbackSunset < currentTime) {
+          fallbackSunset.setDate(fallbackSunset.getDate() + 1);
+        }
       }
 
       sunset = fallbackSunset;
@@ -1634,11 +1697,19 @@ function getOrdinalName(num) {
 
 function addEventTime(obj) {
   const eventTime = obj.time;
-
-  obj.eventYear = eventTime.getFullYear();
-  obj.eventMonth = eventTime.getMonth(); // 0 based
-  obj.eventDay = eventTime.getDate();
-  obj.eventWeekday = eventTime.getDay();
+  // Event times are absolute instants. The date beside them is the place's date.
+  if (typeof zonedParts === "function" && eventTime && typeof eventTime.getTime === "function" && !Number.isNaN(eventTime.getTime())) {
+    const parts = zonedParts(eventTime, locationTimeZone());
+    obj.eventYear = parts.year;
+    obj.eventMonth = parts.month - 1;
+    obj.eventDay = parts.day;
+    obj.eventWeekday = parts.weekday;
+  } else {
+    obj.eventYear = eventTime.getFullYear();
+    obj.eventMonth = eventTime.getMonth();
+    obj.eventDay = eventTime.getDate();
+    obj.eventWeekday = eventTime.getDay();
+  }
 
   obj.eventMonthLong = gMonthLong[obj.eventMonth];
   obj.eventMonthShort = gMonthShort[obj.eventMonth];
@@ -1650,12 +1721,12 @@ function addEventTime(obj) {
 
 function getFocusTime() {
   if (!_focusTime) {
-    _focusTime = new Date();
+    _focusTime = wallNow();
   }
 
   if (Number.isNaN(_focusTime)) {
     console.log("unexpected 1: ", _focusTime);
-    _focusTime = new Date();
+    _focusTime = wallNow();
   }
 
   return _focusTime;

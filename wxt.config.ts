@@ -134,6 +134,8 @@ export default defineConfig({
             "third-party/dayjs.min.js",
             "third-party/utc.js",
             "third-party/timezone.js",
+            "third-party/tz-lookup.js",
+            "location-time.js",
             "suncalc.js",
             "holyDays.js",
             "shared.js",

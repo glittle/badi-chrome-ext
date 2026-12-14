@@ -401,18 +401,15 @@ var HolyDays = function () {
   var getBDate = function (gSourceDate) {
     var sourceDate = new Date(gSourceDate);
     var sunCalcReady = typeof sunCalculator != "undefined";
-    var pmSunset = new Date(sourceDate);
-    if (sunCalcReady) {
-      pmSunset.setHours(12);
-      pmSunset = sunCalculator.getTimes(pmSunset, common.locationLat, common.locationLong).sunset;
-    }
-    //    else {
-    //      console.log('unknown sunset - ' + sunCalcReady + ' ' + latReady);
-    //      pmSunset.setHours(18,30,0,0);
-    //    }
     var afterSunset = false;
-    if (sourceDate.getTime() >= pmSunset.getTime()) {
-      afterSunset = true;
+    if (sunCalcReady) {
+      // sourceDate's local fields are the civil clock at the saved place.
+      // Compare that clock with sunset at the place, not with the computer's noon.
+      var pmSunset = sunCalculator.getTimes(sourceDate, common.locationLat, common.locationLong).sunset;
+      if (pmSunset && typeof pmSunset.getTime === "function" && !isNaN(pmSunset.getTime())) {
+        var sourceInstant = typeof instantFromWall === "function" ? instantFromWall(sourceDate) : sourceDate;
+        afterSunset = sourceInstant.getTime() >= pmSunset.getTime();
+      }
     }
     // strip off the time
     sourceDate.setHours(12, 0, 0, 0, 0);
@@ -2175,14 +2172,87 @@ var HolyDays = function () {
 
 // helpers for holyDays
 function isAfterNawRuz(d) {
-  return d.getTime() >= _holyDaysEngine.getNawRuz(d.getFullYear()).getTime();
+  var nawRuz = _holyDaysEngine.getNawRuz(d.getFullYear());
+  // Both dates are wall-clock readings. Compare the instants of those readings
+  // at the saved place. nawRuz.getTime() alone is noon on the computer's clock.
+  if (typeof instantFromWall === "function") {
+    return instantFromWall(d).getTime() >= instantFromWall(nawRuz).getTime();
+  }
+  return d.getTime() >= nawRuz.getTime();
 }
 function getBadiYear(d) {
   return d.getFullYear() - 1843 - (isAfterNawRuz(d) ? 0 : 1);
 }
 function inStandardTime(d) {
-  var jan = new Date(d.getFullYear(), 0, 1);
-  return jan.getTimezoneOffset() === d.getTimezoneOffset();
+  // January is standard time in the northern hemisphere, which is what the
+  // holy-day "standard time" offset has always been compared against.
+  // A zone that has abolished clock changes is on its year-round civil time
+  // even when a browser's timezone data still has the old summer shift.
+  var tz = typeof locationTimeZone === "function" ? locationTimeZone() : "";
+  if (typeof clocksNoLongerChange === "function" && clocksNoLongerChange(tz, d)) {
+    return true;
+  }
+  if (typeof zonedTime === "function" && typeof zoneOffsetMinutes === "function" && tz) {
+    var year = d.getFullYear();
+    var jan = zonedTime(year, 0, 1, 12, 0, 0, tz);
+    var then = zonedTime(year, d.getMonth(), d.getDate(), 12, 0, 0, tz);
+    if (typeof daylightTimeInEffect === "function") {
+      return !daylightTimeInEffect(d, tz, zoneOffsetMinutes(jan, tz), zoneOffsetMinutes(then, tz));
+    }
+    return zoneOffsetMinutes(jan, tz) === zoneOffsetMinutes(then, tz);
+  }
+  var janLocal = new Date(d.getFullYear(), 0, 1);
+  return janLocal.getTimezoneOffset() === d.getTimezoneOffset();
+}
+
+// "1500S" means 15:00 standard time. The note repeats that defined clock.
+// Hide it when the observed local time is that same clock time. A daylight
+// shift (4:00 pm observed, 3 pm defined) still shows the note. "SS2" is not
+// a clock time, so the sunset note stays.
+function definedClock(rawTime) {
+  var time = String(rawTime || "");
+  if (time.slice(-1) !== "S" || time.length < 5) {
+    return null;
+  }
+  var hour = +time.slice(0, 2);
+  var minute = +time.slice(2, 4);
+  if (hour !== hour || minute !== minute) {
+    return null;
+  }
+  return { hour: hour, minute: minute };
+}
+
+function observedTimeMatchesDefined(rawTime, observedInstant) {
+  var defined = definedClock(rawTime);
+  if (!defined || !observedInstant || typeof observedInstant.getTime !== "function" || isNaN(observedInstant.getTime())) {
+    return false;
+  }
+  var parts;
+  if (typeof zonedParts === "function" && typeof locationTimeZone === "function") {
+    parts = zonedParts(observedInstant, locationTimeZone());
+  } else {
+    parts = { hour: observedInstant.getHours(), minute: observedInstant.getMinutes() };
+  }
+  return parts.hour === defined.hour && parts.minute === defined.minute;
+}
+
+function specialTimeNoteKey(rawTime, fragDay, observedInstant) {
+  if (!rawTime) {
+    return "";
+  }
+  if (observedInstant) {
+    return observedTimeMatchesDefined(rawTime, observedInstant) ? "" : "specialTime_" + rawTime;
+  }
+  if (String(rawTime).slice(-1) === "S" && inStandardTime(fragDay)) {
+    return "";
+  }
+  return "specialTime_" + rawTime;
+}
+
+// Screen and print use this same cell. An empty note leaves no second line.
+function eventTimeCell(eventTime, definedNote) {
+  var line = definedNote ? '<div class="forHD time">' + definedNote + "</div>" : "";
+  return (eventTime || "") + line;
 }
 
 function copyAndAddDays(oldDate, daysOffset) {

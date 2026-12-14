@@ -16,7 +16,7 @@
     _plannerShowWhat = dom("#plannerShowWhat").val();
 
     const planFromWhen = dom("#planFromWhen").val();
-    const now = new Date();
+    const now = typeof wallNow === "function" ? wallNow() : new Date();
     switch (planFromWhen) {
       case "by0":
         _startGDate = new Date(_holyDaysEngine.getGDate(getBadiYear(now), 1, 1).getTime());
