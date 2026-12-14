@@ -33,6 +33,66 @@ let _loadingNum = 0;
 // let _lastLoadingComment = null;
 const _pageIdList = [];
 
+// Open labels are about 190px. Month grids need about 750px beside them, and
+// the tab card adds margin and padding. 1040px still fits the open rail;
+// 900px does not, so the rail collapses to the popup overlay.
+const SIDE_MENU_COLLAPSE_BELOW = 1040;
+
+function sideMenuShouldCollapse(inTab, viewportWidth) {
+  return !inTab || viewportWidth < SIDE_MENU_COLLAPSE_BELOW;
+}
+
+function sideMenuViewportWidth() {
+  return window.innerWidth || document.documentElement.clientWidth || 0;
+}
+
+function sideMenuButtons() {
+  return document.querySelector(".selectPages .buttons");
+}
+
+// Narrow full tab only. The popup keeps its hover-open labels.
+function dismissCollapsedSideMenu() {
+  if (!_inTab || !sideMenuShouldCollapse(true, sideMenuViewportWidth())) {
+    return false;
+  }
+  const buttons = sideMenuButtons();
+  if (!buttons) {
+    return false;
+  }
+  const open = buttons.matches(":hover") || buttons.classList.contains("fakeHover");
+  if (!open) {
+    return false;
+  }
+  buttons.classList.add("menuDismissed");
+  buttons.classList.remove("fakeHover");
+  return true;
+}
+
+function releaseCollapsedSideMenu() {
+  const buttons = sideMenuButtons();
+  if (!buttons) {
+    return;
+  }
+  buttons.classList.remove("menuDismissed");
+  if (!sideMenuShouldCollapse(_inTab, sideMenuViewportWidth())) {
+    buttons.classList.remove("fakeHover");
+  }
+}
+
+function watchSideMenuViewport() {
+  if (watchSideMenuViewport.started || !window.matchMedia) {
+    return;
+  }
+  watchSideMenuViewport.started = true;
+  const query = window.matchMedia(`(max-width: ${SIDE_MENU_COLLAPSE_BELOW - 1}px)`);
+  const onChange = () => releaseCollapsedSideMenu();
+  if (query.addEventListener) {
+    query.addEventListener("change", onChange);
+  } else if (query.addListener) {
+    query.addListener(onChange);
+  }
+}
+
 const _remindersEnabled = true; // browserHostType === browserType.Chrome;
 
 browser.tabs.getCurrent().then((tab) => {
@@ -40,10 +100,15 @@ browser.tabs.getCurrent().then((tab) => {
   if (tab) {
     _inTab = true;
     dom("body").addClass("inTab");
+    watchSideMenuViewport();
   }
 });
 
 function attachHandlersInPopup() {
+  watchSideMenuViewport();
+  dom(".selectPages .buttons").on("mouseleave", () => {
+    dom(".selectPages .buttons").removeClass("menuDismissed");
+  });
   dom("#samples").on("click", "button", copySample);
   dom(".btnChangeDay").on("click", changeDay);
   dom(".btnChangeYear").on("click", changeYear);
@@ -548,6 +613,8 @@ function showPage(id) {
       tracker.sendPageId(id);
     }, 500);
   }
+
+  dismissCollapsedSideMenu();
 }
 
 function updatePageContentWhenVisible(id, di) {
@@ -918,6 +985,16 @@ function keyPressed(ev) {
 
   if (ev.target.tagName === "INPUT" && ev.target.type === "text") {
     //don't intercept in text
+    return;
+  }
+  if (
+    (ev.key === "Escape" || ev.which === 27) &&
+    ev.target.tagName !== "INPUT" &&
+    ev.target.tagName !== "TEXTAREA" &&
+    ev.target.tagName !== "SELECT" &&
+    dismissCollapsedSideMenu()
+  ) {
+    ev.preventDefault();
     return;
   }
   const key = String.fromCharCode(ev.which) || "";
@@ -1861,6 +1938,7 @@ function showBtnOpen() {
     if (tab) {
       _inTab = true;
       dom("body").addClass("inTab");
+      watchSideMenuViewport();
       dom("#btnPrint").show();
     } else {
       dom("#btnOpen").show();

@@ -409,6 +409,14 @@ body[data-pageid=pageCal3] {
 }
 
 @media screen {
+    body.inTab[data-pageid="pageCal3"] #pageCal3 .calendar {
+        overflow-x: auto;
+        max-width: 100%;
+        min-width: 0;
+    }
+}
+
+@media screen {
     #pageCal3:not(.forPrint) {
         .dayCell {
             cursor: pointer;

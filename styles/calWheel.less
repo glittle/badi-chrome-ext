@@ -10,6 +10,22 @@
   }
 }
 
+// The disc is 685px. Below that, scale it to the row (the container is
+// body.inTab .mainMiddle in popup.less) instead of clipping or overflowing.
+@media screen {
+  @container badiMiddle (max-width: 720px) {
+    body.inTab #pageCalWheel {
+      height: calc(100cqi - 28px);
+      overflow: hidden;
+    }
+
+    body.inTab #pageCalWheel #wheelHolder {
+      transform: scale(calc((100cqi - 28px) / 685px));
+      transform-origin: top left;
+    }
+  }
+}
+
 #pageCalWheel {
   position: relative;
   overflow: hidden;
