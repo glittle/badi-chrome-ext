@@ -377,6 +377,22 @@
     "webstore": {
         "message": "Webbutik"
     },
+    "weekStartMonday": {
+        "message": "Mandag",
+        "description": "Gregorian calendar week starts on Monday"
+    },
+    "weekStartOption": {
+        "message": "Week starts: ",
+        "description": "Label for the week-start dropdown on the Gregorian calendar. The trailing space is intentional."
+    },
+    "weekStartSaturday": {
+        "message": "Lørdag",
+        "description": "Gregorian calendar week starts on Saturday. This is the default."
+    },
+    "weekStartSunday": {
+        "message": "Søndag",
+        "description": "Gregorian calendar week starts on Sunday"
+    },
     "weekDayNames": {
         "message": "Ugedagsnavne",
         "description": "on List page - table caption"

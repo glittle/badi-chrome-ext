@@ -386,6 +386,22 @@
     "webstore": {
         "message": "Web Store"
     },
+    "weekStartMonday": {
+        "message": "Senin",
+        "description": "Gregorian calendar week starts on Monday"
+    },
+    "weekStartOption": {
+        "message": "Week starts: ",
+        "description": "Label for the week-start dropdown on the Gregorian calendar. The trailing space is intentional."
+    },
+    "weekStartSaturday": {
+        "message": "Sabtu",
+        "description": "Gregorian calendar week starts on Saturday. This is the default."
+    },
+    "weekStartSunday": {
+        "message": "Minggu",
+        "description": "Gregorian calendar week starts on Sunday"
+    },
     "weekDayNames": {
         "message": "Nama Hari Kerja",
         "description": "on List page - table caption"
