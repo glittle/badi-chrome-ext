@@ -70,6 +70,10 @@
   --month-name: #4b0a66;
   --shadow: 0 1px 2px rgba(28, 25, 23, 0.06);
   --radius: 6px;
+  // Year-selector chips stay this pale green in every theme, so their labels
+  // cannot follow --text (near-white in dark mode, which vanishes on the chip).
+  --chip: #edf6e9;
+  --chip-text: #1c1917;
 }
 
 .theme-dark() {
