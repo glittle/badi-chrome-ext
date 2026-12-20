@@ -2171,6 +2171,27 @@ var HolyDays = function () {
 };
 
 // helpers for holyDays
+// HS marks a Holy Day on which work is suspended (9 each year). HO is a Holy Day
+// without suspension of work. The Planner "Holy Days (no work)" button selects
+// the HS days; Events and Export use the same type.
+function isWorkSuspendedHolyDay(dayInfo) {
+  return !!(dayInfo && dayInfo.Type === "HS");
+}
+
+function holyDayPassesWorkFilter(dayInfo, workSuspendedOnly) {
+  if (!dayInfo || String(dayInfo.Type || "").charAt(0) !== "H") {
+    return false;
+  }
+  if (workSuspendedOnly && !isWorkSuspendedHolyDay(dayInfo)) {
+    return false;
+  }
+  return true;
+}
+
+function holyDayExportCount(workSuspendedOnly) {
+  return workSuspendedOnly ? 9 : 11;
+}
+
 function isAfterNawRuz(d) {
   var nawRuz = _holyDaysEngine.getNawRuz(d.getFullYear());
   // Both dates are wall-clock readings. Compare the instants of those readings
