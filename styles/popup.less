@@ -1305,7 +1305,7 @@ body:not(.inTab) {
 
 .place {
   font-size: 85%;
-  color: gray;
+  color: var(--text-muted);
   margin-bottom: 1px;
   margin-top: -2px;
 }
@@ -1338,7 +1338,7 @@ tr.HS {
 }
 
 tr.OtherRange {
-  color: gray;
+  color: var(--text-muted);
 }
 
 #dayDetails {
@@ -1957,10 +1957,11 @@ input.bYearPicker {
 
 #yearSelector>div {
   margin: 2px 5px;
-  background-color: rgb(237, 246, 233);
+  background-color: var(--chip);
+  color: var(--chip-text);
   padding: 2px;
   border-radius: 5px;
-  border: 1px solid rgb(237, 246, 233);
+  border: 1px solid var(--chip);
 }
 
 #yearSelector input {
