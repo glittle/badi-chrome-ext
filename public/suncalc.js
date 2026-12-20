@@ -125,18 +125,22 @@ var createSunCalc = function () {
 
   SunCalc.getTimes = function (date, lat, lng) {
     // The Julian day is taken from the timestamp. A time near local midnight
-    // rounds to the neighbouring solar day: west of UTC that is the previous
-    // evening, and the clock then reads like a morning sunset. Anchor on
-    // local noon of the same civil day so the result is that day's sunset.
+    // rounds to the neighbouring solar day, and the clock then reads like a
+    // morning sunset. The Date's local year/month/day is the civil day at the
+    // saved place. Anchor on noon of that day in the place's time zone, not
+    // noon on the computer's clock.
     // getTime, not instanceof: a Date from another frame is still a real time.
     var stamp = date && typeof date.getTime === "function" ? date.getTime() : NaN;
+    var placeZone = typeof locationTimeZone === "function" ? locationTimeZone() : "";
     var civil = !isNaN(stamp)
-      ? new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0, 0)
+      ? placeZone && typeof zonedTime === "function"
+        ? zonedTime(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0, placeZone)
+        : new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0, 0)
       : date;
     var latNum = +lat;
     var lngNum = +lng;
     var key = civil && typeof civil.getTime === "function" && !isNaN(civil.getTime())
-      ? `${civil.toISOString()}${latNum}${lngNum}`
+      ? `${civil.toISOString()}${latNum}${lngNum}${placeZone || ""}`
       : "";
 
     if (key && _knownTimes[key]) {

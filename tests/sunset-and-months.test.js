@@ -3,7 +3,14 @@ import { describe, expect, it } from "vitest";
 import { loadExtensionScripts } from "./load-scripts.js";
 
 const context = loadExtensionScripts(
-  ["public/third-party/dayjs.min.js", "public/suncalc.js", "public/holyDays.js", "public/shared.js"],
+  [
+    "public/third-party/tz-lookup.js",
+    "public/location-time.js",
+    "public/third-party/dayjs.min.js",
+    "public/suncalc.js",
+    "public/holyDays.js",
+    "public/shared.js",
+  ],
   { browser: { storage: { local: {}, sync: {} } } },
 );
 

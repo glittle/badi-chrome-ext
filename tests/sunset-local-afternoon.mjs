@@ -3,9 +3,10 @@
 import { loadExtensionScripts } from "./load-scripts.js";
 
 const place = JSON.parse(process.argv[2]);
-const context = loadExtensionScripts(["public/suncalc.js"], {
-  common: { locationKnown: true, locationLat: place.lat, locationLong: place.lng },
-});
+const context = loadExtensionScripts(
+  ["public/third-party/tz-lookup.js", "public/location-time.js", "public/suncalc.js"],
+  { common: { locationKnown: true, locationLat: place.lat, locationLong: place.lng } },
+);
 
 function parts(date) {
   const formatted = new Intl.DateTimeFormat("en-US", {
