@@ -378,6 +378,22 @@
     "webstore": {
         "message": "网上应用店"
     },
+    "weekStartMonday": {
+        "message": "星期一",
+        "description": "Gregorian calendar week starts on Monday"
+    },
+    "weekStartOption": {
+        "message": "Week starts: ",
+        "description": "Label for the week-start dropdown on the Gregorian calendar. The trailing space is intentional."
+    },
+    "weekStartSaturday": {
+        "message": "星期六",
+        "description": "Gregorian calendar week starts on Saturday. This is the default."
+    },
+    "weekStartSunday": {
+        "message": "星期日",
+        "description": "Gregorian calendar week starts on Sunday"
+    },
     "weekDayNames": {
         "message": "星期名称",
         "description": "on List page - table caption"

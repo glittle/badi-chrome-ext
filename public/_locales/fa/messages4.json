@@ -392,6 +392,22 @@
         "message": "فروشگاه وب",
         "description": "Web Store"
     },
+    "weekStartMonday": {
+        "message": "دوشنبه",
+        "description": "Gregorian calendar week starts on Monday"
+    },
+    "weekStartOption": {
+        "message": "Week starts: ",
+        "description": "Label for the week-start dropdown on the Gregorian calendar. The trailing space is intentional."
+    },
+    "weekStartSaturday": {
+        "message": "شنبه",
+        "description": "Gregorian calendar week starts on Saturday. This is the default."
+    },
+    "weekStartSunday": {
+        "message": "یکشنبه",
+        "description": "Gregorian calendar week starts on Sunday"
+    },
     "weekDayNames": {
         "message": "نام‌های روزهای هفته",
         "description": "on List page - table caption"

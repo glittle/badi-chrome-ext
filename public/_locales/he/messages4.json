@@ -378,6 +378,22 @@
     "webstore": {
         "message": "חנות האינטרנט"
     },
+    "weekStartMonday": {
+        "message": "שני",
+        "description": "Gregorian calendar week starts on Monday"
+    },
+    "weekStartOption": {
+        "message": "Week starts: ",
+        "description": "Label for the week-start dropdown on the Gregorian calendar. The trailing space is intentional."
+    },
+    "weekStartSaturday": {
+        "message": "שבת",
+        "description": "Gregorian calendar week starts on Saturday. This is the default."
+    },
+    "weekStartSunday": {
+        "message": "ראשון",
+        "description": "Gregorian calendar week starts on Sunday"
+    },
     "weekDayNames": {
         "message": "שמות ימי השבוע",
         "description": "on List page - table caption"
