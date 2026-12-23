@@ -169,7 +169,7 @@ describe("work-suspended presentation", () => {
     document.documentElement.setAttribute("data-theme", "dark");
     expect(getComputedStyle(document.getElementById("includeOtherHolyDays")).accentColor).toBe("rgb(134, 239, 172)");
 
-    expect(css).toMatch(/@media print[\s\S]*#includeWhat,\s*#askShowPointer\s*\{\s*display:\s*none/);
+    expect(css).toMatch(/@media print[\s\S]*#includeWhat,\s*#askShowPointer,\s*#weekStartHolder\s*\{\s*display:\s*none/);
     expect(css).not.toContain("WorkSuspended");
   });
 });
@@ -271,6 +271,8 @@ describe("export file contents for Badí year 182", () => {
     "public/third-party/dayjs.min.js",
     "public/third-party/utc.js",
     "public/third-party/timezone.js",
+    "public/third-party/tz-lookup.js",
+    "public/location-time.js",
     "public/suncalc.js",
     "public/holyDays.js",
     "public/shared.js",
@@ -287,6 +289,12 @@ describe("export file contents for Badí year 182", () => {
 
   function unfold(text) {
     return text.replace(/\r\n/g, "\n").replace(/\n[ \t]/g, "");
+  }
+
+  function withoutGenerationStamps(text) {
+    return unfold(text)
+      .replace(/^DTSTAMP:.*$/gm, "DTSTAMP:")
+      .replace(/^LAST-MODIFIED:.*$/gm, "LAST-MODIFIED:");
   }
 
   function vevents(text) {
@@ -380,6 +388,7 @@ describe("export file contents for Badí year 182", () => {
     vmContext.common.locationLong = 34.99;
     vmContext.common.locationName = "Haifa";
     vmContext.common.locationKnown = true;
+    vmContext.assignLocationTimeZone();
     vmContext.common.useArNames = false;
     vmContext.common.numberFormatter = new Intl.NumberFormat("en", { useGrouping: false, maximumFractionDigits: 4 });
     vmContext.common.exporter_exporterName = "Badí Calendar";
@@ -446,7 +455,7 @@ describe("export file contents for Badí year 182", () => {
       const file = downloads[before];
       expect(file.name.endsWith(".ics"), label).toBe(true);
       const copied = vmContext.document.getElementById("exporterTest").value;
-      expect(unfold(copied).trim(), label).toBe(unfold(file.text).trim());
+      expect(withoutGenerationStamps(copied).trim(), label).toBe(withoutGenerationStamps(file.text).trim());
       return file;
     }
 
@@ -518,6 +527,9 @@ describe("export file contents for Badí year 182", () => {
     expect(onTimed.fasts).toHaveLength(0);
 
     const timedByName = Object.fromEntries(offTimed.holy.map((event) => [event.SUMMARY, event]));
+    // Expected ICS stamps follow the saved place (Haifa / Asia/Jerusalem), not
+    // the computer clock. SS2 is two hours after sunset in that zone, rounded
+    // down to the previous half hour, with seconds cleared.
     const checks = vmContext.eval(`(${function expectedTimes() {
       const format = (date) =>
         `${date
@@ -532,20 +544,19 @@ describe("export file contents for Badí year 182", () => {
         let targetTime = dayInfo.Time || "1930";
         let startTime;
         if (targetTime === "SS2") {
-          startTime = new Date(di.frag1SunTimes.sunset.getTime());
-          startTime.setHours(startTime.getHours() + 2);
-          const minutes = startTime.getMinutes();
-          startTime.setMinutes(minutes > 30 ? 30 : 0);
+          startTime = twoHoursAfterSunset(di.frag1SunTimes.sunset);
         } else {
           let adjust = 0;
           if (targetTime.slice(-1) === "S") {
             targetTime = targetTime.slice(0, 4);
             adjust = inStandardTime(di.frag1) ? 0 : 1;
           }
-          startTime = new Date(di.frag1.getTime());
-          startTime.setHours(+targetTime.slice(0, 2) + adjust);
-          startTime.setMinutes(+targetTime.slice(-2));
-          if (!(di.frag1SunTimes.sunset.getTime() < startTime.getTime())) startTime.setHours(startTime.getHours() + 24);
+          startTime = meetingInstant(
+            di.frag1,
+            +targetTime.slice(0, 2) + adjust,
+            +targetTime.slice(-2),
+            di.frag1SunTimes.sunset
+          );
         }
         return { name: getMessage(dayInfo.NameEn), start: format(startTime), end: format(startTime) };
       });
@@ -554,6 +565,8 @@ describe("export file contents for Badí year 182", () => {
       expect(timedByName[check.name].DTSTART, check.name).toBe(check.start);
       expect(timedByName[check.name].DTEND, check.name).toBe(check.end);
     }
+    expect(timedByName["First Day of Ridván"].DTSTART).toBe("20250420T130000Z");
+    expect(timedByName["Declaration of the Báb"].DTSTART).toBe("20250522T183000Z");
     for (const event of onTimed.holy) {
       const match = offTimed.holy.find((other) => other.SUMMARY === event.SUMMARY);
       expect(event.DTSTART).toBe(match.DTSTART);
