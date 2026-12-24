@@ -125,6 +125,12 @@
     "showPointer": {
         "message": "Mostrar puntero"
     },
+    "clockMode": {
+        "message": "Reloj"
+    },
+    "clockPillYear": {
+        "message": "Año"
+    },
     "specialDaysTitle": {
         "message": "Fiestas y Días Santos en {bYear}"
     },
@@ -234,7 +240,6 @@
     "tipsText": {
         "message": "Presione las teclas PgUp/PgDn para seleccionar paneles.\nPresione las teclas de flecha derecha/izquierda para cambiar días.\nPresione / para alternar antes/después del ocaso.\nPresione Inicio para volver a hoy."
     },
-
     "Tonight": {
         "message": "esta noche",
         "description": "Shown in the upcoming dates area"

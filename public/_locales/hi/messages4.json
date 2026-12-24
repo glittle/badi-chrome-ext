@@ -216,6 +216,12 @@
     "showPointer": {
         "message": "संकेतक दिखाएँ"
     },
+    "clockMode": {
+        "message": "घड़ी"
+    },
+    "clockPillYear": {
+        "message": "वर्ष"
+    },
     "specialDaysTitle": {
         "message": "{bYear} में उत्सव और पवित्र दिवस"
     },

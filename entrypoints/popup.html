@@ -284,19 +284,24 @@
               <input type="checkbox" id="cbShowPointer" />
               <span data-msg="showPointer"></span>
             </label>
+            <label>
+              <input type="checkbox" id="cbClockMode" />
+              <span data-msg="clockMode"></span>
+            </label>
           </div>
+          <div id="clockYearCorner"></div>
           <div id="wheelHolder">
             <div id="wheel"></div>
+            <div id="wheelYearHolder">
+              <div id="wheelYear"></div>
+            </div>
             <svg
-              id="wheelYearHolder"
-              version="1.0"
+              id="wheelClock"
               xmlns="http://www.w3.org/2000/svg"
-              width="65pt"
-              overflow="visible"
-              viewBox="0 0 100 100"
-              preserveAspectRatio="xMidYMid meet">
-              <text x="100" y="100" text-anchor="middle" id="wheelYear"></text>
-            </svg>
+              width="685"
+              height="685"
+              viewBox="0 0 685 685"
+              overflow="visible"></svg>
 
             <svg
               id="pointerToday"

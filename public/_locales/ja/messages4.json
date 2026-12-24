@@ -216,6 +216,12 @@
     "showPointer": {
         "message": "ポインターを表示"
     },
+    "clockMode": {
+        "message": "時計"
+    },
+    "clockPillYear": {
+        "message": "年"
+    },
     "specialDaysTitle": {
         "message": "{bYear}の祝宴と聖日"
     },

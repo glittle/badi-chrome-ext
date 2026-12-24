@@ -216,6 +216,12 @@
     "showPointer": {
         "message": "显示指针"
     },
+    "clockMode": {
+        "message": "时钟"
+    },
+    "clockPillYear": {
+        "message": "年"
+    },
     "specialDaysTitle": {
         "message": "{bYear}年灵宴会和圣日"
     },

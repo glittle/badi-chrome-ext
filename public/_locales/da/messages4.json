@@ -216,6 +216,12 @@
     "showPointer": {
         "message": "Vis markør"
     },
+    "clockMode": {
+        "message": "Ur"
+    },
+    "clockPillYear": {
+        "message": "År"
+    },
     "specialDaysTitle": {
         "message": "Fester og helligdage i {bYear}"
     },

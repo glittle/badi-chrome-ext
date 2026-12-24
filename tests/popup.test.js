@@ -32,6 +32,9 @@ describe("popup", () => {
     // Page 2's top-right control is the meeting-time dropdown. Page 7 matches that shape.
     expect(dom("#pageEvents #eventStartHolder label[for=eventStart]").data("msg")).toBe("startTimeOption");
     expect(dom("#eventStart").length).toBe(1);
+    expect(dom("#cbShowPointer").length).toBe(1);
+    expect(dom("#cbClockMode").length).toBe(1);
+    expect(dom("#askShowPointer span[data-msg=clockMode]").length).toBe(1);
 
     const printButton = dom("#btnPrint");
     printButton.hide();

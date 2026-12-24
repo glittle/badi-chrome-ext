@@ -224,6 +224,12 @@
         "message": "نمایش اشاره‌گر",
         "description": "Show pointer"
     },
+    "clockMode": {
+        "message": "ساعت"
+    },
+    "clockPillYear": {
+        "message": "سال"
+    },
     "specialDaysTitle": {
         "message": "ضیافات و ایام متبرکه در {bYear}",
         "description": "Feasts and Holy Days in {bYear}"

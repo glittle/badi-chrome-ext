@@ -216,6 +216,12 @@
     "showPointer": {
         "message": "Näytä osoitin"
     },
+    "clockMode": {
+        "message": "Kello"
+    },
+    "clockPillYear": {
+        "message": "Vuosi"
+    },
     "specialDaysTitle": {
         "message": "Juhlat ja pyhät päivät vuonna {bYear}"
     },

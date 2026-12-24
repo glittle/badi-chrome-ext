@@ -216,6 +216,12 @@
     "showPointer": {
         "message": "پوائنٹر دکھائیں"
     },
+    "clockMode": {
+        "message": "گھڑی"
+    },
+    "clockPillYear": {
+        "message": "سال"
+    },
     "specialDaysTitle": {
         "message": "{bYear} میں ضیافتیں اور مقدس دن"
     },

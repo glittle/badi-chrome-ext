@@ -216,6 +216,12 @@
     "showPointer": {
         "message": "சுட்டியைக் காட்டு"
     },
+    "clockMode": {
+        "message": "கடிகாரம்"
+    },
+    "clockPillYear": {
+        "message": "ஆண்டு"
+    },
     "specialDaysTitle": {
         "message": "{bYear} த்தில் விருந்துகளும் புனித நாள்களும்"
     },

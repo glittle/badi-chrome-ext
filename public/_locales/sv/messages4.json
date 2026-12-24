@@ -216,6 +216,12 @@
     "showPointer": {
         "message": "Visa pekare"
     },
+    "clockMode": {
+        "message": "Klocka"
+    },
+    "clockPillYear": {
+        "message": "År"
+    },
     "specialDaysTitle": {
         "message": "Fester och heliga dagar år {bYear}"
     },

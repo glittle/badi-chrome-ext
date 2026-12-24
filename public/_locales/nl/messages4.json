@@ -165,6 +165,12 @@
     "showPointer": {
         "message": "Toon huidige dag"
     },
+    "clockMode": {
+        "message": "Klok"
+    },
+    "clockPillYear": {
+        "message": "Jaar"
+    },
     "specialDaysTitle": {
         "message": "Feesten en heilige dagen in {bYear}"
     },

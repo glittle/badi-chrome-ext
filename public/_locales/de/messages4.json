@@ -216,6 +216,12 @@
     "showPointer": {
         "message": "Zeiger anzeigen"
     },
+    "clockMode": {
+        "message": "Uhr"
+    },
+    "clockPillYear": {
+        "message": "Jahr"
+    },
     "specialDaysTitle": {
         "message": "Feste und Feiertage im Jahr {bYear}"
     },

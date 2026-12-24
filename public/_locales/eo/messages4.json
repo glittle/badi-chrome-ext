@@ -382,6 +382,12 @@
     "showPointer": {
         "message": "Montri montrilon"
     },
+    "clockMode": {
+        "message": "Horloĝo"
+    },
+    "clockPillYear": {
+        "message": "Jaro"
+    },
     "specialDaysTitle": {
         "message": "Festoj kaj Sanktaj Tagoj en {bYear}"
     },

@@ -216,6 +216,12 @@
     "showPointer": {
         "message": "mostrar ponteiro"
     },
+    "clockMode": {
+        "message": "Relógio"
+    },
+    "clockPillYear": {
+        "message": "Ano"
+    },
     "specialDaysTitle": {
         "message": "Festas e Dis Sagrados em {bYear}"
     },
