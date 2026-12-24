@@ -708,7 +708,7 @@ function RemindersEngine() {
         .then((data) => {
           // browser.notifications.create(null, {
           //   type: "basic",
-          //   iconUrl: "badi19a-128.png",
+          //   iconUrl: "icon-128.png",
           //   title: reminderInstance.actionDisplay,
           //   message: data.status,
           // });

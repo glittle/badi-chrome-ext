@@ -37,14 +37,19 @@ const sharedManifest = {
   author: "Glen Little",
   default_locale: "en",
   icons: {
-    48: "badi19a-48.png",
-    128: "badi19a-128.png",
+    16: "icon-16.png",
+    32: "icon-32.png",
+    48: "icon-48.png",
+    64: "icon-64.png",
+    128: "icon-128.png",
   },
   action: {
     default_popup: "popup.html",
     default_title: "__MSG_browserActionTitle__",
     default_icon: {
-      48: "badi19a-48.png",
+      16: "icon-16.png",
+      32: "icon-32.png",
+      48: "icon-48.png",
     },
   },
   background: {
