@@ -22,7 +22,7 @@ npm run zip:firefox    # builds, not published
 npm test               # date conversion and a popup load check
 ```
 
-Stylesheets are compiled from the Less files in `styles/` during dev, build, and zip. Do not commit the generated CSS. `extras/` (store listing text, old art sources) is not copied into the package. `MakeZip.cmd` is gone; `npm run zip` replaces it.
+Stylesheets are compiled from the Less files in `styles/` during dev, build, and zip. Do not commit the generated CSS. `extras/` (store listing text, icon sources) is not copied into the package. The sunset icon master is `extras/source-art/badi-icon-sunset.svg`; Edge and Chrome store sizes are `icon-300.png` and `icon-512.png` in that folder. Packaged extension icons are `public/icon-16.png` through `public/icon-128.png`. `MakeZip.cmd` is gone; `npm run zip` replaces it.
 
 `npm run dev` is for working on the extension. Its manifest adds WXT's reload helpers and is not the store package. Use `npm run build` or `npm run zip` for that. Recent Chrome releases ignore `--load-extension`. If the dev window opens without the extension, load `.output/chrome-mv3-dev` from the extensions page, or point web-ext at Chromium.
 
