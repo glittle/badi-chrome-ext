@@ -54,9 +54,11 @@ function wheelPolar(radius, deg) {
 }
 
 function wheelClockRadii(yearSlice, unitySlice) {
-  const monthR = WHEEL_INNER_R - CLOCK_MONTH_PILL_H / 2;
-  // Sit in the gap between the slice number (~112) and the names (~166).
-  const dayR = 150;
+  // Half a pill-height inside the inner curve, so the Month pill sits clear of the petal.
+  const monthR = WHEEL_INNER_R - CLOCK_MONTH_PILL_H;
+  // One pill-height inward from 150 still covered the month name, so the Day
+  // pill sits farther in, between the slice number and that name.
+  const dayR = 126;
   const outerR = WHEEL_OUTER_R - 38;
   const same = yearSlice === unitySlice;
   return {

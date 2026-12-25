@@ -56,6 +56,10 @@ describe("wheel clock math", () => {
     expect(same.yearR).toBeLessThan(same.unityR);
     expect(same.monthR).toBeLessThan(math.innerR);
     expect(same.dayR).toBeGreaterThan(math.innerR);
+    // Month pill is half its height farther in than a tangent to the inner curve.
+    expect(apart.monthR).toBe(math.innerR - 18);
+    // Day pill sits inward of the month name. One pill-height from 150 still overlapped it.
+    expect(apart.dayR).toBe(126);
   });
 
   it("uses midday progress when the focused date is not today", () => {
