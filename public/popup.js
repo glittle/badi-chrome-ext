@@ -180,9 +180,30 @@ function attachHandlersInPopup() {
   //  browser.tabs.create({ active: true, url: this.href });
   //});
 
-  dom("#cbShowPointer").on("change", (ev) => {
-    putInStorageSyncAsync(syncStorageKey.showPointer, dom(ev.target).prop("checked"));
+  function persistWheelModes() {
+    const clockOn = !!dom("#cbClockMode").prop("checked");
+    const pointerOn = !!dom("#cbShowPointer").prop("checked") && !clockOn;
+    if (clockOn) {
+      dom("#cbShowPointer").prop("checked", false);
+    }
+    common.showPointer = pointerOn;
+    common.clockMode = clockOn;
+    putInStorageSyncAsync(syncStorageKey.showPointer, pointerOn);
+    putInStorageSyncAsync(syncStorageKey.clockMode, clockOn);
     _calWheel.showCalendar(_di);
+  }
+
+  dom("#cbShowPointer").on("change", (ev) => {
+    if (dom(ev.target).prop("checked")) {
+      dom("#cbClockMode").prop("checked", false);
+    }
+    persistWheelModes();
+  });
+  dom("#cbClockMode").on("change", (ev) => {
+    if (dom(ev.target).prop("checked")) {
+      dom("#cbShowPointer").prop("checked", false);
+    }
+    persistWheelModes();
   });
 
   browser.alarms.onAlarm.addListener((alarm) => {
@@ -1895,7 +1916,12 @@ function prepareDefaultsInPopup() {
   if (typeof showPointer === "undefined") {
     showPointer = true;
   }
+  const clockMode = !!common.clockMode;
+  if (clockMode) {
+    showPointer = false;
+  }
   dom("#cbShowPointer").prop("checked", showPointer);
+  dom("#cbClockMode").prop("checked", clockMode);
   
   // Initialize icon color controls
   updateIconColorControls();

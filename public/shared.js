@@ -150,6 +150,7 @@ var syncStorageKey = {
   planWhat: "planWhat",
   // planner_{ids}: "planner_{ids}",
   showPointer: "showPointer",
+  clockMode: "clockMode",
   useArNames: "useArNames",
   // "6" Saturday (default, the original grid), "0" Sunday, "1" Monday.
   weekStart: "weekStart",
@@ -272,6 +273,7 @@ async function prepareForBackgroundAndPopupAsync() {
   // The draft Events buttons stored this. The checkboxes replace it.
   removeFromStorageSyncAsync("holyDaysScope");
   common.showPointer = await getFromStorageSyncAsync(syncStorageKey.showPointer, true);
+  common.clockMode = await getFromStorageSyncAsync(syncStorageKey.clockMode, false);
   common.focusTimeAsOf = await getFromStorageLocalAsync(localStorageKey.focusTimeAsOf, "0");
   common.focusPage = await getFromStorageLocalAsync(localStorageKey.focusPage);
   common.focusTime = await getFromStorageLocalAsync(localStorageKey.focusTime, "B0");

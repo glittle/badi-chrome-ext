@@ -216,6 +216,12 @@
     "showPointer": {
         "message": "הצג מצביע"
     },
+    "clockMode": {
+        "message": "שעון"
+    },
+    "clockPillYear": {
+        "message": "שנה"
+    },
     "specialDaysTitle": {
         "message": "חגיגות וימים קדושים בשנת {bYear}"
     },
@@ -339,7 +345,6 @@
     "tipsText": {
         "message": "לחץ על מקשי PgUp/PgDn כדי לבחור פאנלים.\nלחץ על מקשי חץ ימינה/שמאלה כדי לשנות ימים.\nלחץ על / כדי להחליף לפני/אחרי שקיעה.\nלחץ על Home כדי לחזור להיום!"
     },
-
     "Tonight": {
         "message": "הערב",
         "description": "Shown in the upcoming dates area"

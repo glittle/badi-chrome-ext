@@ -216,6 +216,12 @@
     "showPointer": {
         "message": "Tampilkan penunjuk"
     },
+    "clockMode": {
+        "message": "Jam"
+    },
+    "clockPillYear": {
+        "message": "Tahun"
+    },
     "specialDaysTitle": {
         "message": "Perayaan dan hari suci di {bYear}"
     },

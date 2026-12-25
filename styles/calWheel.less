@@ -1,4 +1,6 @@
 @wheelSize: 685px;
+@wheelHubX: 339px;
+@wheelHubY: 335px;
 
 .inTab {
   #pageCalWheel {
@@ -21,7 +23,7 @@
 
     body.inTab #pageCalWheel #wheelHolder {
       transform: scale(calc((100cqi - 28px) / 685px));
-      transform-origin: top left;
+      transform-origin: top center;
     }
   }
 }
@@ -36,17 +38,18 @@
 
   #wheelHolder {
     width: 685px;
+    height: 685px;
     position: absolute;
     transform: scale(0.75);
-    transform-origin: top;
-    width: 685px;
-    left: 0;
+    transform-origin: top center;
+    left: 50%;
+    margin-left: -342.5px;
     top: 0;
   }
 
-
   #wheel {
-    transform-origin: 344px 334px;
+    // Same hub the petals rotate around, so Show Pointer cannot slide the disc.
+    transform-origin: @wheelHubX @wheelHubY;
     transform: rotate(0deg);
 
     &.rotating {
@@ -59,19 +62,48 @@
   }
 
   #wheelYearHolder {
-    // The year text is centered on the right edge of this SVG, on its baseline.
-    // These offsets were measured so the text sits in the middle of the disc.
     position: absolute;
     z-index: 22;
-    left: 263px;
-    top: 258px;
+    left: @wheelHubX;
+    top: @wheelHubY;
+    transform: translate(-50%, -50%);
     margin: 0;
+    pointer-events: none;
   }
 
   #wheelYear {
     font-size: 2.5em;
     font-weight: 500;
-    fill: #666;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  #clockYearCorner {
+    display: none;
+    position: absolute;
+    left: 12px;
+    top: 10px;
+    z-index: 23;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 1.85em;
+    font-weight: 500;
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+
+  #wheelClock {
+    display: none;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 685px;
+    height: 685px;
+    z-index: 21;
+    pointer-events: none;
+    overflow: visible;
   }
 
   #pointerToday {
@@ -217,7 +249,115 @@
     position: absolute;
     right: 5px;
     bottom: 5px;
-    z-index: 1;
+    z-index: 24;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  &.clockMode {
+    .firstDayG,
+    .firstDayWk,
+    .firstDayYr {
+      display: none;
+    }
+
+    #wheelClock {
+      display: block;
+    }
+
+    #clockYearCorner {
+      display: block;
+    }
+
+    #wheelYearHolder {
+      display: none;
+    }
+  }
+
+  #wheelClock {
+    .clockHand {
+      stroke: none;
+    }
+
+    .clockHand.month {
+      fill: #1b3a8a;
+    }
+
+    .clockHand.day {
+      fill: #c41e3a;
+    }
+
+    .clockNub {
+      fill: #f4f1ea;
+      stroke: #6b7280;
+      stroke-width: 1.5;
+    }
+
+    .clockPill {
+      text {
+        fill: #fff;
+        font-size: 11px;
+        font-weight: 650;
+        font-family: inherit;
+      }
+    }
+
+    .clockPill.month rect {
+      fill: #1b3a8a;
+    }
+
+    .clockPill.day rect {
+      fill: #c41e3a;
+    }
+
+    .clockPill.year rect,
+    .clockPill.unity rect {
+      fill: rgba(17, 17, 17, 0.74);
+      stroke: rgba(255, 255, 255, 0.82);
+      stroke-width: 1.25;
+    }
+  }
+}
+
+:root[data-theme="dark"] {
+  #pageCalWheel {
+    #pointerToday {
+      text {
+        fill: #e7e5e4;
+      }
+
+      line {
+        stroke: #e7e5e4;
+      }
+    }
+
+    #wheelClock .clockNub {
+      fill: #292524;
+      stroke: #d6d3d1;
+    }
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="auto"],
+  :root:not([data-theme]) {
+    #pageCalWheel {
+      #pointerToday {
+        text {
+          fill: #e7e5e4;
+        }
+
+        line {
+          stroke: #e7e5e4;
+        }
+      }
+
+      #wheelClock .clockNub {
+        fill: #292524;
+        stroke: #d6d3d1;
+      }
+    }
   }
 }
 
@@ -236,6 +376,16 @@ body.rtl {
         text-anchor: end;
       }
     }
+
+    #clockYearCorner {
+      left: auto;
+      right: 12px;
+    }
+
+    #askShowPointer {
+      right: auto;
+      left: 5px;
+    }
   }
 }
 
@@ -243,6 +393,7 @@ body.rtl {
   #wheelHolder {
     transform: scale(1);
     margin: 0 auto;
+    left: 0;
   }
 
   body[data-pageid="pageCalWheel"] {

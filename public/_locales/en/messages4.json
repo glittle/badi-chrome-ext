@@ -234,6 +234,12 @@
     "showPointer": {
         "message": "Show pointer"
     },
+    "clockMode": {
+        "message": "Clock"
+    },
+    "clockPillYear": {
+        "message": "Year"
+    },
     "specialDaysTitle": {
         "message": "Feasts and Holy Days in {bYear}"
     },

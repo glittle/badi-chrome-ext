@@ -216,6 +216,12 @@
     "showPointer": {
         "message": "แสดงตัวชี้"
     },
+    "clockMode": {
+        "message": "นาฬิกา"
+    },
+    "clockPillYear": {
+        "message": "ปี"
+    },
     "specialDaysTitle": {
         "message": "ฉลองบุญและวันบุญใน {bYear}"
     },

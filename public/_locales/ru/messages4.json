@@ -216,6 +216,12 @@
     "showPointer": {
         "message": "Показать указатель"
     },
+    "clockMode": {
+        "message": "Часы"
+    },
+    "clockPillYear": {
+        "message": "Год"
+    },
     "specialDaysTitle": {
         "message": "Праздники и святые дни в {bYear}"
     },
