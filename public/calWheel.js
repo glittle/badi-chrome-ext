@@ -14,11 +14,14 @@ const WHEEL_INNER_R = 86;
 const WHEEL_NUMBER_R = 112;
 const WHEEL_NAME_R = 172;
 const WHEEL_OUTER_R = 317;
+// Halfway along the petal, from the inner curve to the outer tip.
+const WHEEL_SLICE_MID_R = (WHEEL_INNER_R + WHEEL_OUTER_R) / 2;
 const CLOCK_MONTH_PILL_H = 18;
 const CLOCK_DAY_PILL_H = 16;
 const CLOCK_YEAR_PILL_H = 16;
-const CLOCK_MONTH_HAND_W = 8;
-const CLOCK_DAY_HAND_W = CLOCK_MONTH_HAND_W / 3;
+const CLOCK_DAY_HAND_W = 8 / 3;
+const CLOCK_MONTH_HAND_W = 6;
+const CLOCK_HAND_OVERHANG = 7;
 
 function wheelSliceCenterDeg(sliceNum) {
   return (sliceNum - 1) * WHEEL_SLICE_DEG;
@@ -96,10 +99,14 @@ function wheelPillWidth(label) {
 function wheelPillMarkup(opts) {
   const width = wheelPillWidth(opts.label);
   const height = opts.height;
-  const flip = opts.deg > 90 && opts.deg <= 270 ? 180 : 0;
+  // Position on the petal centreline, but rotate with the slice so the pill
+  // stays perpendicular to that centreline. The hub-to-pill ray is a few
+  // degrees off the centreline, and using it tilts the pill.
+  const tangent = opts.tangentDeg;
+  const flip = tangent > 90 && tangent <= 270 ? 180 : 0;
   const pos = wheelPolar(opts.radius, opts.deg);
   return (
-    `<g class="clockPill ${opts.kind}" transform="translate(${pos.x} ${pos.y}) rotate(${opts.deg})">` +
+    `<g class="clockPill ${opts.kind}" transform="translate(${pos.x} ${pos.y}) rotate(${tangent})">` +
     `<rect x="${-width / 2}" y="${-height / 2}" width="${width}" height="${height}" rx="${height / 2}" ry="${height / 2}" />` +
     `<text transform="rotate(${flip})" text-anchor="middle" dominant-baseline="central">${wheelEscapeXml(opts.label)}</text>` +
     `</g>`
@@ -107,8 +114,27 @@ function wheelPillMarkup(opts) {
 }
 
 function wheelHandMarkup(kind, deg, radius, width) {
-  const end = wheelPolar(radius, deg);
-  return `<line class="clockHand ${kind}" x1="${WHEEL_HUB_X}" y1="${WHEEL_HUB_Y}" x2="${end.x}" y2="${end.y}" stroke-width="${width}" />`;
+  const rad = (deg * Math.PI) / 180;
+  const dx = Math.sin(rad);
+  const dy = -Math.cos(rad);
+  const px = Math.cos(rad);
+  const py = Math.sin(rad);
+  const half = width / 2;
+  const pointLen = Math.max(7, width * 1.6);
+  const base = wheelPolar(Math.max(radius - pointLen, 0), deg);
+  const tip = wheelPolar(radius, deg);
+  const pts = [
+    [WHEEL_HUB_X + px * half, WHEEL_HUB_Y + py * half],
+    [base.x + px * half, base.y + py * half],
+    [tip.x, tip.y],
+    [base.x - px * half, base.y - py * half],
+    [WHEEL_HUB_X - px * half, WHEEL_HUB_Y - py * half],
+  ];
+  return `<polygon class="clockHand ${kind}" points="${pts.map((p) => p[0] + "," + p[1]).join(" ")}" />`;
+}
+
+function wheelHandTipR(pillR, pillH) {
+  return pillR + pillH / 2 + CLOCK_HAND_OVERHANG;
 }
 
 const wheelClockMath = {
@@ -118,6 +144,10 @@ const wheelClockMath = {
   innerR: WHEEL_INNER_R,
   sliceCenterDeg: wheelSliceCenterDeg,
   sliceVisualDeg: wheelSliceVisualDeg,
+  sliceMidR: WHEEL_SLICE_MID_R,
+  monthHandW: CLOCK_MONTH_HAND_W,
+  dayHandW: CLOCK_DAY_HAND_W,
+  handTipR: wheelHandTipR,
   centerlineOffsetPx: WHEEL_CENTERLINE_OFFSET_PX,
   sweepFraction: wheelSweepFraction,
   monthSweepFraction: wheelMonthSweepFraction,
@@ -189,14 +219,16 @@ const CalWheel = () => {
     const unityOk = di.bVahid >= 1 && di.bVahid <= 19;
 
     if (monthOk) {
-      const monthDeg = wheelSweepDeg(di.bMonth, wheelMonthSweepFraction(di.bDay), radii.monthR);
-      parts.push(wheelHandMarkup("month", monthDeg, radii.monthR, CLOCK_MONTH_HAND_W));
+      // Aim the month hand as if it continued to halfway through the petal,
+      // then apply the same 10%–90% sweep at that radius.
+      const monthDeg = wheelSweepDeg(di.bMonth, wheelMonthSweepFraction(di.bDay), WHEEL_SLICE_MID_R);
+      parts.push(wheelHandMarkup("month", monthDeg, wheelHandTipR(radii.monthR, CLOCK_MONTH_PILL_H), CLOCK_MONTH_HAND_W));
     }
     if (dayOk) {
       const nowDi = currentNowDi();
       const progress = wheelDayProgress(di, nowDi, Date.now());
       const dayDeg = wheelSweepDeg(di.bDay, wheelSweepFraction(progress), radii.dayR);
-      parts.push(wheelHandMarkup("day", dayDeg, radii.dayR, CLOCK_DAY_HAND_W));
+      parts.push(wheelHandMarkup("day", dayDeg, wheelHandTipR(radii.dayR, CLOCK_DAY_PILL_H), CLOCK_DAY_HAND_W));
     }
 
     parts.push(`<circle class="clockNub" cx="${WHEEL_HUB_X}" cy="${WHEEL_HUB_Y}" r="7" />`);
@@ -207,6 +239,7 @@ const CalWheel = () => {
           kind: "month",
           label: monthLabel,
           deg: wheelSliceVisualDeg(di.bMonth, radii.monthR),
+          tangentDeg: wheelSliceCenterDeg(di.bMonth),
           radius: radii.monthR,
           height: CLOCK_MONTH_PILL_H,
         })
@@ -218,6 +251,7 @@ const CalWheel = () => {
           kind: "day",
           label: dayLabel,
           deg: wheelSliceVisualDeg(di.bDay, radii.dayR),
+          tangentDeg: wheelSliceCenterDeg(di.bDay),
           radius: radii.dayR,
           height: CLOCK_DAY_PILL_H,
         })
@@ -229,6 +263,7 @@ const CalWheel = () => {
           kind: "year",
           label: yearLabel,
           deg: wheelSliceVisualDeg(di.bYearInVahid, radii.yearR),
+          tangentDeg: wheelSliceCenterDeg(di.bYearInVahid),
           radius: radii.yearR,
           height: CLOCK_YEAR_PILL_H,
         })
@@ -240,6 +275,7 @@ const CalWheel = () => {
           kind: "unity",
           label: unityLabel,
           deg: wheelSliceVisualDeg(di.bVahid, radii.unityR),
+          tangentDeg: wheelSliceCenterDeg(di.bVahid),
           radius: radii.unityR,
           height: CLOCK_YEAR_PILL_H,
         })

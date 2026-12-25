@@ -62,6 +62,24 @@ describe("wheel clock math", () => {
     expect(apart.dayR).toBe(126);
   });
 
+  it("aims the month hand at the 10% to 90% point halfway through the petal", () => {
+    expect(math.sliceMidR).toBe((math.innerR + 317) / 2);
+    const atPill = math.sweepDeg(15, math.monthSweepFraction(19), math.clockRadii(12, 10).monthR);
+    const atMid = math.sweepDeg(15, math.monthSweepFraction(19), math.sliceMidR);
+    expect(atMid).not.toBeCloseTo(atPill, 2);
+    expect(math.monthHandW).toBeLessThan(8);
+    expect(math.monthHandW).toBeLessThanOrEqual(3 * math.dayHandW);
+    expect(math.handTipR(68, 18)).toBeGreaterThan(68 + 9);
+  });
+
+  it("rotates pills with the slice so they stay tangent to the centreline", () => {
+    const js = fs.readFileSync("public/calWheel.js", "utf8");
+    expect(js).toMatch(/tangentDeg:\s*wheelSliceCenterDeg/);
+    expect(js).toMatch(/rotate\(\$\{tangent\}\)/);
+    // The hub-to-pill angle is not the slice angle, so using it would tilt the pill.
+    expect(math.sliceVisualDeg(15, 68)).not.toBeCloseTo(math.sliceCenterDeg(15), 1);
+  });
+
   it("uses midday progress when the focused date is not today", () => {
     const di = {
       bYear: 183,
