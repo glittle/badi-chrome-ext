@@ -5,6 +5,11 @@
 const WHEEL_HUB_X = 339;
 const WHEEL_HUB_Y = 335;
 const WHEEL_SLICE_DEG = 360 / 19;
+// Slices rotate around x=39px, but the petal and its number are drawn on the
+// SVG midline (half of 65pt). That 4.33px shift means the visual centre of a
+// slice is clockwise of the rotation ray, by an angle that shrinks with radius.
+const WHEEL_SLICE_WIDTH_PX = 65 * (96 / 72);
+const WHEEL_CENTERLINE_OFFSET_PX = WHEEL_SLICE_WIDTH_PX / 2 - 39;
 const WHEEL_INNER_R = 86;
 const WHEEL_NUMBER_R = 112;
 const WHEEL_NAME_R = 172;
@@ -19,6 +24,11 @@ function wheelSliceCenterDeg(sliceNum) {
   return (sliceNum - 1) * WHEEL_SLICE_DEG;
 }
 
+function wheelSliceVisualDeg(sliceNum, radius) {
+  const along = Math.sqrt(Math.max(radius * radius - WHEEL_CENTERLINE_OFFSET_PX * WHEEL_CENTERLINE_OFFSET_PX, 0));
+  return wheelSliceCenterDeg(sliceNum) + (Math.atan2(WHEEL_CENTERLINE_OFFSET_PX, along) * 180) / Math.PI;
+}
+
 function wheelSweepFraction(progress01) {
   const t = Math.min(1, Math.max(0, progress01));
   return 0.1 + t * 0.8;
@@ -30,8 +40,8 @@ function wheelMonthSweepFraction(bDay) {
   return wheelSweepFraction((bDay - 1) / 18);
 }
 
-function wheelSweepDeg(sliceNum, fraction) {
-  const start = wheelSliceCenterDeg(sliceNum) - WHEEL_SLICE_DEG / 2;
+function wheelSweepDeg(sliceNum, fraction, radius) {
+  const start = wheelSliceVisualDeg(sliceNum, radius) - WHEEL_SLICE_DEG / 2;
   return start + fraction * WHEEL_SLICE_DEG;
 }
 
@@ -105,6 +115,8 @@ const wheelClockMath = {
   sliceDeg: WHEEL_SLICE_DEG,
   innerR: WHEEL_INNER_R,
   sliceCenterDeg: wheelSliceCenterDeg,
+  sliceVisualDeg: wheelSliceVisualDeg,
+  centerlineOffsetPx: WHEEL_CENTERLINE_OFFSET_PX,
   sweepFraction: wheelSweepFraction,
   monthSweepFraction: wheelMonthSweepFraction,
   sweepDeg: wheelSweepDeg,
@@ -175,13 +187,13 @@ const CalWheel = () => {
     const unityOk = di.bVahid >= 1 && di.bVahid <= 19;
 
     if (monthOk) {
-      const monthDeg = wheelSweepDeg(di.bMonth, wheelMonthSweepFraction(di.bDay));
+      const monthDeg = wheelSweepDeg(di.bMonth, wheelMonthSweepFraction(di.bDay), radii.monthR);
       parts.push(wheelHandMarkup("month", monthDeg, radii.monthR, CLOCK_MONTH_HAND_W));
     }
     if (dayOk) {
       const nowDi = currentNowDi();
       const progress = wheelDayProgress(di, nowDi, Date.now());
-      const dayDeg = wheelSweepDeg(di.bDay, wheelSweepFraction(progress));
+      const dayDeg = wheelSweepDeg(di.bDay, wheelSweepFraction(progress), radii.dayR);
       parts.push(wheelHandMarkup("day", dayDeg, radii.dayR, CLOCK_DAY_HAND_W));
     }
 
@@ -192,7 +204,7 @@ const CalWheel = () => {
         wheelPillMarkup({
           kind: "month",
           label: monthLabel,
-          deg: wheelSliceCenterDeg(di.bMonth),
+          deg: wheelSliceVisualDeg(di.bMonth, radii.monthR),
           radius: radii.monthR,
           height: CLOCK_MONTH_PILL_H,
         })
@@ -203,7 +215,7 @@ const CalWheel = () => {
         wheelPillMarkup({
           kind: "day",
           label: dayLabel,
-          deg: wheelSliceCenterDeg(di.bDay),
+          deg: wheelSliceVisualDeg(di.bDay, radii.dayR),
           radius: radii.dayR,
           height: CLOCK_DAY_PILL_H,
         })
@@ -214,7 +226,7 @@ const CalWheel = () => {
         wheelPillMarkup({
           kind: "year",
           label: yearLabel,
-          deg: wheelSliceCenterDeg(di.bYearInVahid),
+          deg: wheelSliceVisualDeg(di.bYearInVahid, radii.yearR),
           radius: radii.yearR,
           height: CLOCK_YEAR_PILL_H,
         })
@@ -225,7 +237,7 @@ const CalWheel = () => {
         wheelPillMarkup({
           kind: "unity",
           label: unityLabel,
-          deg: wheelSliceCenterDeg(di.bVahid),
+          deg: wheelSliceVisualDeg(di.bVahid, radii.unityR),
           radius: radii.unityR,
           height: CLOCK_YEAR_PILL_H,
         })

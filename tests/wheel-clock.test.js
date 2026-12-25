@@ -32,12 +32,21 @@ describe("wheel clock math", () => {
     expect(math.sweepFraction(1)).toBeCloseTo(0.9);
     expect(math.sweepFraction(0.5)).toBeCloseTo(0.5);
 
-    const day1 = math.sweepDeg(15, math.monthSweepFraction(1));
-    const day19 = math.sweepDeg(15, math.monthSweepFraction(19));
-    const centre = math.sliceCenterDeg(15);
+    const day1 = math.sweepDeg(15, math.monthSweepFraction(1), 150);
+    const day19 = math.sweepDeg(15, math.monthSweepFraction(19), 150);
+    const centre = math.sliceVisualDeg(15, 150);
     expect(day1).toBeLessThan(centre);
     expect(day19).toBeGreaterThan(centre);
     expect(day19 - day1).toBeCloseTo(math.sliceDeg * 0.8);
+  });
+
+  it("places pills on the petal midline, not the slice rotation ray", () => {
+    expect(math.centerlineOffsetPx).toBeCloseTo(4.333333, 5);
+    // Month numbers sit on the midline, about 2.21° clockwise of the rotation ray.
+    expect(math.sliceVisualDeg(12, 112.19) - math.sliceCenterDeg(12)).toBeCloseTo(2.21, 1);
+    // The same sideways shift is a smaller angle farther from the hub.
+    expect(math.sliceVisualDeg(12, 279) - math.sliceCenterDeg(12)).toBeCloseTo(0.89, 1);
+    expect(math.sliceVisualDeg(12, 150)).toBeGreaterThan(math.sliceCenterDeg(12));
   });
 
   it("places Year closer in than Unity only when they share a slice", () => {
